@@ -1281,7 +1281,8 @@ function fitMessageForUrl(msg) {
 
 function buildShareUrl(extra) {
   const sender = currentSender();
-  const to = customToInput.value.trim();
+  const wantsStatus = !!(extra && extra.status);
+  const to = wantsStatus ? '' : customToInput.value.trim() || urlReceiver;
   const q = new URLSearchParams();
   if (sender && sender !== CONFIG.defaultSender) q.set('from', sender);
   if (to) q.set('to', to);

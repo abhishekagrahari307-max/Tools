@@ -515,7 +515,8 @@ function fitMessageForUrl(msg) {
 }
 function buildShareUrl(extra) {
   const sender = currentSender();
-  const to = toInput.value.trim();
+  const wantsStatus = !!(extra && extra.status);
+  const to = wantsStatus ? '' : toInput.value.trim();
   const q = new URLSearchParams();
   if (state.occasion !== 'birthday') q.set('occasion', state.occasion);
   if (to) q.set('to', to);

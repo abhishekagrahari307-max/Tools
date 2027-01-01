@@ -60,3 +60,10 @@ test('homepage links the occasion studio and counts it', () => {
   assert.match(index, /href="\.\/occasion-studio\.html"/);
   assert.match(index, /id="studios">Studios, quiz &amp; extras <span>7<\/span>/);
 });
+
+test('forwarded personal links keep their receiver; status links stay pure', () => {
+  const nyJs = read('new-year.js');
+  assert.match(nyJs, /\|\| urlReceiver/, 'new-year forwarded links keep the opened ?to= receiver');
+  assert.match(nyJs, /extra && extra\.status/, 'new-year status links exclude any fixed receiver');
+  assert.match(js, /extra && extra\.status/, 'occasion status links exclude any fixed receiver');
+});
