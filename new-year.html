@@ -482,6 +482,8 @@
             <button class="action-tile act-copy-link"><span class="tile-icon" aria-hidden="true">🔗</span><span data-i18n="actCopy">Link Copy</span></button>
             <button class="action-tile act-download-png"><span class="tile-icon" aria-hidden="true">⬇️</span><span data-i18n="actPng">PNG Download</span></button>
             <button class="action-tile act-print"><span class="tile-icon" aria-hidden="true">🖨️</span><span data-i18n="actPrint">Print / PDF</span></button>
+            <button class="action-tile act-status-text"><span class="tile-icon" aria-hidden="true">📋</span><span data-i18n="actStatusText">Status Text Copy</span></button>
+            <button class="action-tile act-status-img"><span class="tile-icon" aria-hidden="true">📱</span><span data-i18n="actStatusImg">Status Image Download</span></button>
             <button class="action-tile act-download-qr"><span class="tile-icon" aria-hidden="true">▦</span><span data-i18n="actQr">QR Download</span></button>
             <button class="action-tile act-flip"><span class="tile-icon" aria-hidden="true">🔁</span><span data-i18n="actFlip">Card Flip</span></button>
             <button class="action-tile act-reset"><span class="tile-icon" aria-hidden="true">🔄</span><span data-i18n="resetBtn">🔄 Reset Settings</span></button>
@@ -509,6 +511,17 @@
     </section>
 
     <div id="toast" class="toast no-print" role="status" aria-live="polite">Copied!</div>
+
+    <div id="surpriseOverlay" class="surprise-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="surpriseTitle">
+      <div class="surprise-box">
+        <div class="surprise-gift" aria-hidden="true">🎁</div>
+        <h2 id="surpriseTitle">🎁 Surprise!</h2>
+        <p id="surpriseSub"></p>
+        <input id="surpriseNameInput" class="surprise-name-input hidden" type="text" maxlength="40" autocomplete="off" aria-label="Your name" />
+        <button id="surpriseOpenBtn" class="btn btn-gold" type="button">🎁</button>
+        <p class="surprise-note" data-i18n="surpriseNote">🔊 Tap karte hi tumhare naam ki wish aur shayari sunayi degi</p>
+      </div>
+    </div>
 
     <script src="./vendor/qrcode-generator.js"></script>
     <script src="./vendor/qrcode-generator-utf8.js"></script>

@@ -2059,3 +2059,490 @@ html {
     animation: none !important;
   }
 }
+
+/* ================= Version 5.0 animated-everywhere polish ================= */
+
+/* Theme colour morph: registered custom properties transition smoothly */
+@property --bg1 { syntax: '<color>'; inherits: true; initial-value: #101b3c; }
+@property --bg2 { syntax: '<color>'; inherits: true; initial-value: #0a1226; }
+@property --bg3 { syntax: '<color>'; inherits: true; initial-value: #04070f; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #f6d488; }
+@property --accent2 { syntax: '<color>'; inherits: true; initial-value: #e0aa4e; }
+@property --accent-soft { syntax: '<color>'; inherits: true; initial-value: rgba(246, 212, 136, 0.16); }
+@property --text { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #c9d2e8; }
+@property --card-bg { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.07); }
+@property --card-border { syntax: '<color>'; inherits: true; initial-value: rgba(246, 212, 136, 0.35); }
+@property --input-bg { syntax: '<color>'; inherits: true; initial-value: rgba(8, 12, 30, 0.68); }
+@property --input-text { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --panel-box-bg { syntax: '<color>'; inherits: true; initial-value: rgba(0, 0, 0, 0.32); }
+@property --divider { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.14); }
+body {
+  transition:
+    --bg1 0.6s ease,
+    --bg2 0.6s ease,
+    --bg3 0.6s ease,
+    --accent 0.6s ease,
+    --accent2 0.6s ease,
+    --accent-soft 0.6s ease,
+    --text 0.6s ease,
+    --muted 0.6s ease,
+    --card-bg 0.6s ease,
+    --card-border 0.6s ease,
+    --input-bg 0.6s ease,
+    --input-text 0.6s ease,
+    --panel-box-bg 0.6s ease,
+    --divider 0.6s ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: #1a1207;
+}
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.25);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--accent), var(--accent2));
+  border-radius: 8px;
+  border: 2px solid rgba(0, 0, 0, 0.25);
+}
+
+/* Animated icon system: every button icon lives in .btn-icon */
+.btn-icon {
+  display: inline-block;
+  margin-right: 7px;
+  transition: transform 0.2s ease;
+  will-change: transform;
+}
+.btn-gold .btn-icon {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+.btn:hover .btn-icon,
+.mini-btn:hover .btn-icon,
+.chip:hover .btn-icon {
+  animation: iconPop 0.45s ease;
+}
+.btn:active .btn-icon {
+  transform: scale(1.25) rotate(-6deg);
+}
+.btn-whatsapp:hover .btn-icon,
+#downloadPngBtn:hover .btn-icon,
+#downloadQrBtn:hover .btn-icon {
+  animation: iconFloat 0.6s ease;
+}
+#printBtn:hover .btn-icon {
+  animation: docWiggle 0.5s ease;
+}
+#generateWishBtn:hover .btn-icon {
+  animation: iconSpin 0.6s ease;
+}
+#flipBtn[aria-pressed='true'] .btn-icon,
+#flipBtnPanel[aria-pressed='true'] .btn-icon,
+#flipBackBtn[aria-pressed='true'] .btn-icon {
+  animation: iconSpin 0.6s ease;
+}
+#voiceBtn[aria-pressed='true'] {
+  animation: pulseGlow 1.4s ease-in-out infinite;
+}
+#voiceBtn[aria-pressed='true'] .btn-icon {
+  animation: iconFloat 0.55s ease-in-out infinite alternate;
+}
+@keyframes pulseGlow {
+  0% {
+    box-shadow: 0 0 0 0 var(--accent-soft);
+  }
+  70% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* Text-link buttons get a sweeping underline */
+.link-btn {
+  text-decoration: none;
+  position: relative;
+}
+.link-btn::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 7px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transform: scaleX(0.35);
+  transform-origin: left;
+  opacity: 0.6;
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
+}
+.link-btn:hover::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* Theme dots: hover pop + breathing glow when selected */
+.theme-dot {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+.theme-dot:hover {
+  transform: scale(1.18);
+}
+.theme-dot[aria-pressed='true'] {
+  animation: dotPulse 2.2s ease-in-out infinite;
+}
+@keyframes dotPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px var(--accent-soft),
+      0 0 14px var(--accent-soft);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px var(--accent-soft),
+      0 0 22px var(--accent);
+  }
+}
+
+/* QR codes invite a closer look */
+.qr-img {
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.qr-img:hover {
+  transform: scale(1.045);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+}
+
+/* Collection + festival cards respond to hover */
+.shayari-card {
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.shayari-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+}
+.fest-card:hover .fest-emoji {
+  animation: iconPop 0.45s ease;
+  display: inline-block;
+}
+
+/* Gallery cards: light sweep on hover */
+.gal-card {
+  position: relative;
+  overflow: hidden;
+}
+.gal-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 58%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+.gal-card:hover::after {
+  transform: translateX(130%);
+}
+
+/* Countdown boxes: periodic shine sweep */
+.cd-box {
+  position: relative;
+  overflow: hidden;
+}
+.cd-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.1) 50%,
+    transparent 58%
+  );
+  transform: translateX(-130%);
+  animation: cdShine 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.cd-box:nth-child(2)::after {
+  animation-delay: 0.18s;
+}
+.cd-box:nth-child(3)::after {
+  animation-delay: 0.36s;
+}
+.cd-box:nth-child(4)::after {
+  animation-delay: 0.54s;
+}
+@keyframes cdShine {
+  0%,
+  55% {
+    transform: translateX(-130%);
+  }
+  85%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+/* Hero pill breathes gently */
+.hero-pill {
+  animation: pillGlow 3s ease-in-out infinite;
+}
+@keyframes pillGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--accent-soft);
+  }
+  50% {
+    box-shadow: 0 0 18px 2px var(--accent-soft);
+  }
+}
+
+/* Toast pops in with a spring */
+.toast.show {
+  animation: toastIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(14px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+/* Stats tick with a tiny pop whenever they change */
+.stats-pop {
+  animation: statsPop 0.4s ease;
+}
+@keyframes statsPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Bulk count fades up when results appear */
+#bulkCount:not(.hidden) {
+  animation: fadeUp 0.4s ease both;
+}
+
+/* Selects: custom champagne chevron */
+.select-box {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23f6d488' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px auto;
+  padding-right: 38px;
+}
+
+/* Range slider: jewellery-grade thumb */
+.fx-row input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+.fx-row input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+.fx-row input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, var(--accent));
+  border: 2px solid var(--accent2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.fx-row input[type='range']:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+.fx-row input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+.fx-row input[type='range']::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, var(--accent));
+  border: 2px solid var(--accent2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+
+/* Reduced motion: freeze the V5 layer (and the theme morph) */
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none !important;
+  }
+  .hero-pill,
+  .cd-box::after,
+  .theme-dot[aria-pressed='true'],
+  .toast.show,
+  .stats-pop,
+  #bulkCount:not(.hidden),
+  #voiceBtn[aria-pressed='true'],
+  #voiceBtn[aria-pressed='true'] .btn-icon,
+  .btn:hover .btn-icon,
+  .mini-btn:hover .btn-icon,
+  .chip:hover .btn-icon,
+  .btn:active .btn-icon,
+  .btn-whatsapp:hover .btn-icon,
+  #downloadPngBtn:hover .btn-icon,
+  #downloadQrBtn:hover .btn-icon,
+  #printBtn:hover .btn-icon,
+  #generateWishBtn:hover .btn-icon,
+  .fest-card:hover .fest-emoji {
+    animation: none !important;
+  }
+  .gal-card::after {
+    transition: none !important;
+    transform: none !important;
+  }
+  .qr-img:hover,
+  .shayari-card:hover,
+  .theme-dot:hover {
+    transform: none !important;
+  }
+}
+
+/* ================= Surprise opening (status / WhatsApp links) ================= */
+.surprise-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 28%, var(--bg1), var(--bg3) 78%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.surprise-box {
+  text-align: center;
+  max-width: 430px;
+  animation: surpriseIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.surprise-gift {
+  font-size: 84px;
+  line-height: 1.1;
+  animation: giftBounce 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 16px 30px var(--accent-soft));
+}
+.surprise-box h2 {
+  font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  font-size: 26px;
+  margin: 14px 0 8px;
+}
+.surprise-box p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+.surprise-box .btn {
+  width: auto;
+  padding: 14px 28px;
+}
+.surprise-note {
+  margin-top: 14px;
+  font-size: 12.5px;
+}
+@keyframes surpriseIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes giftBounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(3deg);
+  }
+}
+.act-status-text:hover .tile-icon {
+  animation: iconPop 0.45s ease;
+}
+.act-status-img:hover .tile-icon {
+  animation: iconFloat 0.6s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .surprise-box,
+  .surprise-gift,
+  .act-status-text:hover .tile-icon,
+  .act-status-img:hover .tile-icon {
+    animation: none !important;
+  }
+}
+.surprise-name-input {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto 16px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--card-border);
+  background: var(--input-bg);
+  color: var(--input-text);
+  font-size: 17px;
+  text-align: center;
+  outline: none;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.surprise-name-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
