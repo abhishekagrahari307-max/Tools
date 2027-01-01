@@ -208,7 +208,7 @@ test('Version 2.0 PWA: manifest, icons and a page-only service worker ship', () 
   ['new-year.html', 'new-year.css', 'new-year.js', 'vendor/qrcode-generator.js'].forEach((file) =>
     assert.ok(sw.includes(file), 'service worker should cache ' + file),
   );
-  assert.match(sw, /toolkit-new-year-v4/);
+  assert.match(sw, /toolkit-new-year-v6/);
   assert.match(newYearJs, /serviceWorker.*register\('\.\/new-year-sw\.js'\)/s);
 });
 
@@ -308,6 +308,46 @@ test('Version 4.0 redesign: navy/gold theme, unclipped nav, animated controls', 
   assert.match(newYearJs, /row\.style\.animationDelay/, 'bulk rows stagger');
   assert.match(newYearCss, /@keyframes bulkIn/);
   assert.match(newYearCss, /@keyframes photoIn/);
+});
+
+test('Version 5.0 polish: animated icons everywhere, theme morph, control jewellery', () => {
+  // Every button icon is wrapped for animation; music equalizer is exempt.
+  assert.match(newYearJs, /function iconizeButtons\(/);
+  assert.match(newYearJs, /btn\.classList\.contains\('music-toggle-btn'\)/, 'equalizer button is never re-wrapped');
+  assert.match(newYearJs, /iconizeButtons\(\);\s*\n\s*renderQR\(\);/, 'language switch re-iconizes buttons');
+  assert.match(newYearCss, /\.btn-icon/);
+  assert.match(newYearCss, /\.btn:hover \.btn-icon/);
+  assert.match(newYearJs, /📲<\/span>WhatsApp/, 'bulk WhatsApp mini-button has an icon');
+  // Theme colours morph instead of snapping (progressive enhancement).
+  assert.match(newYearCss, /@property --accent/, 'accent registered for transition');
+  assert.match(newYearCss, /--accent 0\.6s ease/, 'body transitions theme variables');
+  // Control jewellery.
+  assert.match(newYearCss, /::-webkit-scrollbar-thumb/);
+  assert.match(newYearCss, /::selection/);
+  assert.match(newYearCss, /data:image\/svg\+xml/, 'select chevron is an inline SVG');
+  assert.match(newYearCss, /::-webkit-slider-thumb/);
+  assert.match(newYearCss, /::-moz-range-thumb/);
+  // Micro-animations: toast spring, stats pop, shimmer sweeps.
+  assert.match(newYearJs, /void toast\.offsetWidth/, 'toast retriggers its animation');
+  assert.match(newYearCss, /@keyframes toastIn/);
+  assert.match(newYearJs, /stats-pop/, 'stats pop on change');
+  assert.match(newYearCss, /@keyframes cdShine/);
+  assert.match(newYearCss, /@keyframes dotPulse/);
+});
+
+test('surprise opening + WhatsApp status maker are wired', () => {
+  assert.match(newYearHtml, /id="surpriseOverlay"/);
+  assert.match(newYearHtml, /id="surpriseOpenBtn"/);
+  assert.match(newYearHtml, /act-status-text/);
+  assert.match(newYearHtml, /act-status-img/);
+  assert.match(newYearJs, /function maybeShowSurprise\(/);
+  assert.match(newYearJs, /function openSurprise\(/);
+  assert.match(newYearJs, /voiceBtn\.click\(\)/, 'tap speaks the personalised wish via the voice button');
+  assert.match(newYearJs, /function buildStatusText\(/);
+  assert.match(newYearJs, /function downloadStatusImage\(/);
+  assert.match(newYearJs, /1080/, 'status artwork is 1080 wide');
+  assert.match(newYearCss, /\.surprise-overlay/);
+  assert.equal((newYearJs.match(/surpriseTitle:/g) || []).length, 2, 'surprise strings exist in both dictionaries');
 });
 
 test('the design toolkit lists 16 resources with real outbound links', () => {

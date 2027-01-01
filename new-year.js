@@ -243,6 +243,15 @@ const I18N = {
     catFamily: 'Parivar',
     catMotivational: 'Motivational',
     catPrayer: '🙏 Prarthana',
+    surpriseTitle: '🎁 {name} ke liye surprise!',
+    surpriseSub: '{name}, kisi ne tumhare naam ek khaas Happy New Year wish banayi hai!',
+    surpriseTap: '🎁 Kholne ke liye tap karein',
+    surpriseNote: '🔊 Tap karte hi tumhare naam ki wish aur shayari sunayi degi',
+    actStatusText: 'Status Text Copy',
+    actStatusImg: 'Status Image Download',
+    statusTextCopied: '📋 Status text copy ho gaya — WhatsApp status par paste karein!',
+    statusImgDone: '📱 Status image download ho gaya!',
+    statusImgFailed: 'Status image nahi ban payi — dobara try karein.',
     effectsTitle: '🎆 Celebration Effects Studio',
     effectsSub: 'Fireworks, confetti aur particles ko apne control mein rakhein.',
     fxIntensityLabel: 'Fireworks Intensity',
@@ -363,6 +372,15 @@ const I18N = {
     catFamily: 'Family',
     catMotivational: 'Motivational',
     catPrayer: '🙏 Prayer',
+    surpriseTitle: '🎁 A surprise for {name}!',
+    surpriseSub: '{name}, someone made a special Happy New Year wish in your name!',
+    surpriseTap: '🎁 Tap to open your surprise',
+    surpriseNote: '🔊 Your wish and shayari will be spoken aloud when you tap',
+    actStatusText: 'Copy Status Text',
+    actStatusImg: 'Download Status Image',
+    statusTextCopied: '📋 Status text copied — paste it on your WhatsApp status!',
+    statusImgDone: '📱 Status image downloaded!',
+    statusImgFailed: 'Could not create the status image — please try again.',
     effectsTitle: '🎆 Celebration Effects Studio',
     effectsSub: 'Keep fireworks, confetti and particles under your control.',
     fxIntensityLabel: 'Fireworks Intensity',
@@ -541,6 +559,10 @@ const bulkList = $('bulkList');
 const backToWishBtn = $('backToWishBtn');
 const bulkStatsLine = $('bulkStatsLine');
 const toast = $('toast');
+const surpriseOverlay = $('surpriseOverlay');
+const surpriseTitleEl = $('surpriseTitle');
+const surpriseSubEl = $('surpriseSub');
+const surpriseOpenBtn = $('surpriseOpenBtn');
 const countdownLabel = $('countdownLabel');
 const cdD = $('cdD');
 const cdH = $('cdH');
@@ -620,12 +642,21 @@ function renderStats() {
   });
   if (statsLine) statsLine.textContent = text;
   if (bulkStatsLine) bulkStatsLine.textContent = text;
+  [statsLine, bulkStatsLine].forEach((el) => {
+    if (!el) return;
+    el.classList.remove('stats-pop');
+    void el.offsetWidth;
+    el.classList.add('stats-pop');
+  });
 }
 
 function showToast(msg) {
   toast.textContent = msg;
+  clearTimeout(toast._hideTimer);
+  toast.classList.remove('show');
+  void toast.offsetWidth;
   toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2300);
+  toast._hideTimer = setTimeout(() => toast.classList.remove('show'), 2300);
 }
 
 async function copyText(text) {
@@ -762,6 +793,7 @@ function applyLang(lang, save = true) {
   renderShayariCollection();
   renderGallery();
   renderFestivals();
+  iconizeButtons();
   renderQR();
 }
 
@@ -1074,11 +1106,13 @@ function updateVoiceBtn() {
   if (!('speechSynthesis' in window)) {
     voiceBtn.disabled = true;
     voiceBtn.textContent = state.lang === 'hi' ? '🔊 Voice is device par nahi hai' : '🔊 Voice not available on this device';
+    iconizeButtons();
     return;
   }
   voiceBtn.disabled = false;
   voiceBtn.textContent = voiceSpeaking ? t('voiceStop') : t('voiceBtn');
   voiceBtn.setAttribute('aria-pressed', String(voiceSpeaking));
+  iconizeButtons();
 }
 voiceBtn.addEventListener('click', () => {
   if (!('speechSynthesis' in window)) return;
@@ -1115,6 +1149,27 @@ function updateMusicBtn() {
     btn.innerHTML = `<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>${musicOn ? t('musicOn') : t('musicBtn')}</span>`;
     btn.setAttribute('aria-pressed', String(musicOn));
     btn.classList.toggle('playing', musicOn);
+  });
+}
+
+// Wrap each button's leading emoji/symbol in a .btn-icon span so every icon
+// can be animated (hover pop, active press, contextual motion). Re-run after
+// language switches, which rewrite button text via applyI18n. Buttons that
+// already carry structured markup (music equalizer) are left untouched.
+function iconizeButtons() {
+  document.querySelectorAll('.btn, .mini-btn, .chip').forEach((btn) => {
+    if (btn.classList.contains('music-toggle-btn') || btn.querySelector('.btn-icon, .eq')) return;
+    const txt = btn.textContent.trim();
+    if (!txt) return;
+    const m = txt.match(/^(\S+)\s*([\s\S]*)$/);
+    if (!m || !/[^\p{L}\p{N}]/u.test(m[1])) return;
+    const icon = document.createElement('span');
+    icon.className = 'btn-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = m[1];
+    btn.textContent = '';
+    btn.appendChild(icon);
+    if (m[2].trim()) btn.appendChild(document.createTextNode(' ' + m[2].trim()));
   });
 }
 function playMusicNote(freq) {
@@ -1172,6 +1227,15 @@ document.querySelectorAll('.music-toggle-btn').forEach((btn) =>
 function getBaseUrl() {
   return window.location.origin + window.location.pathname;
 }
+function buildStatusText() {
+  const link = buildShareUrl().url;
+  const heading = getCardTexts().banner || t('greetingPrefix');
+  if (state.lang === 'en') {
+    return `${heading}\nTap the link — a special wish with your name, a shayari and a prayer is waiting for you! 👇\n${link}`;
+  }
+  return `${heading}\nUpar wale link ko kholo — tumhare naam ki khaas wish, shayari aur prarthana tumhara intezaar kar rahi hai! 👇\n${link}`;
+}
+
 function buildShareUrl() {
   const sender = currentSender();
   const to = customToInput.value.trim();
@@ -1451,7 +1515,145 @@ async function downloadPoster() {
   a.download = state.festival ? `happy-${state.festival}.png` : `happy-new-year-${CONFIG.year}.png`;
   a.click();
 }
-async function downloadPosterWithToast(btn) {
+function wrapCanvasLines(ctx, text, maxWidth, maxLines) {
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(test).width > maxWidth) {
+      lines.push(line);
+      line = word;
+      if (lines.length >= maxLines) {
+        line = '';
+        break;
+      }
+    } else {
+      line = test;
+    }
+  }
+  if (line && lines.length < maxLines) lines.push(line);
+  return lines;
+}
+
+// WhatsApp Status artwork: 1080x1920 card with the same personalised texts
+// as the web card — ready to post as a status image.
+async function downloadStatusImage() {
+  const W = 1080;
+  const H = 1920;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const cs = getComputedStyle(document.body);
+  const varOr = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+  const bg1 = varOr('--bg1', '#101b3c');
+  const bg2 = varOr('--bg2', '#0a1226');
+  const bg3 = varOr('--bg3', '#04070f');
+  const accent = varOr('--accent', '#f6d488');
+  const accent2 = varOr('--accent2', '#e0aa4e');
+  const muted = varOr('--muted', '#c9d2e8');
+
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, bg1);
+  grad.addColorStop(0.55, bg2);
+  grad.addColorStop(1, bg3);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  const glow = ctx.createRadialGradient(W / 2, 420, 60, W / 2, 420, 560);
+  glow.addColorStop(0, accent);
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(W / 2, 420, 560, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(38, 38, W - 76, H - 76);
+  ctx.strokeStyle = accent2;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(60, 60, W - 120, H - 120);
+
+  const texts = getCardTexts();
+  ctx.textAlign = 'center';
+  let y = 330;
+  ctx.font = '170px serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(texts.emoji || '🎆', W / 2, y);
+  y += 150;
+
+  ctx.font = '800 60px Georgia, serif';
+  ctx.fillStyle = accent;
+  for (const line of wrapCanvasLines(ctx, texts.banner, W - 260, 2)) {
+    ctx.fillText(line, W / 2, y);
+    y += 76;
+  }
+  y += 36;
+
+  ctx.font = '800 96px Georgia, serif';
+  ctx.fillStyle = '#ffffff';
+  for (const line of wrapCanvasLines(ctx, state.receiverName || t('dearFriend'), W - 240, 2)) {
+    ctx.fillText(line, W / 2, y);
+    y += 118;
+  }
+  y += 24;
+
+  ctx.fillStyle = accent;
+  ctx.fillRect(W / 2 - 160, y, 320, 4);
+  y += 96;
+
+  ctx.font = '46px Georgia, serif';
+  ctx.fillStyle = muted;
+  for (const line of wrapCanvasLines(ctx, shayariPlainText(currentShayariText()), W - 250, 7)) {
+    ctx.fillText(line, W / 2, y);
+    y += 66;
+  }
+
+  const msg = state.customMessage.trim();
+  if (msg && y < H - 520) {
+    y += 26;
+    ctx.font = 'italic 42px Georgia, serif';
+    ctx.fillStyle = accent;
+    for (const line of wrapCanvasLines(ctx, msg, W - 280, 4)) {
+      if (y > H - 460) break;
+      ctx.fillText(line, W / 2, y);
+      y += 60;
+    }
+  }
+
+  ctx.font = '700 150px Georgia, serif';
+  ctx.globalAlpha = 0.14;
+  ctx.fillStyle = accent;
+  ctx.fillText(String(CONFIG.year), W / 2, H - 170);
+  ctx.globalAlpha = 1;
+
+  ctx.font = '44px Georgia, serif';
+  ctx.fillStyle = muted;
+  ctx.fillText(`— ${currentSender()}`, W / 2, H - 250);
+
+  const qrEl = document.getElementById('qrImgSection');
+  if (qrEl && qrEl.src) {
+    try {
+      const qrImg = await loadImage(qrEl.src);
+      if (qrImg) ctx.drawImage(qrImg, W - 330, H - 470, 220, 220);
+    } catch (e) {
+      // QR is decoration on the status card — never block the download.
+    }
+  }
+
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = state.festival ? `happy-${state.festival}-status.png` : 'happy-new-year-2027-status.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+async function downloadPosterWithToast(btn, kind = 'poster') {
   let savedHtml = null;
   if (btn) {
     savedHtml = btn.innerHTML;
@@ -1461,10 +1663,15 @@ async function downloadPosterWithToast(btn) {
     btn.setAttribute('aria-busy', 'true');
   }
   try {
-    await downloadPoster();
-    showToast(state.lang === 'hi' ? '⬇️ PNG poster download ho gaya!' : '⬇️ PNG poster downloaded!');
+    if (kind === 'status') {
+      await downloadStatusImage();
+      showToast(t('statusImgDone'));
+    } else {
+      await downloadPoster();
+      showToast(state.lang === 'hi' ? '⬇️ PNG poster download ho gaya!' : '⬇️ PNG poster downloaded!');
+    }
   } catch (e) {
-    showToast(state.lang === 'hi' ? 'PNG nahi ban paya — dobara try karein.' : 'Could not create the PNG — please try again.');
+    showToast(kind === 'status' ? t('statusImgFailed') : state.lang === 'hi' ? 'PNG nahi ban paya — dobara try karein.' : 'Could not create the PNG — please try again.');
   } finally {
     if (btn) {
       btn.disabled = false;
@@ -1682,7 +1889,7 @@ generateBulkBtn.addEventListener('click', () => {
 
     const waBtn = document.createElement('button');
     waBtn.className = 'mini-btn mini-wa';
-    waBtn.textContent = 'WhatsApp';
+    waBtn.innerHTML = '<span class="btn-icon" aria-hidden="true">📲</span>WhatsApp';
     waBtn.addEventListener('click', () => {
       bumpStat('shares');
       window.open(`https://wa.me/?text=${encodeURIComponent(waText)}`, '_blank');
@@ -1690,7 +1897,7 @@ generateBulkBtn.addEventListener('click', () => {
 
     const cpBtn = document.createElement('button');
     cpBtn.className = 'mini-btn mini-copy';
-    cpBtn.textContent = 'Copy';
+    cpBtn.innerHTML = '<span class="btn-icon" aria-hidden="true">🔗</span>Copy';
     cpBtn.addEventListener('click', async () => {
       if (await copyText(personalUrl)) {
         bumpStat('copies');
@@ -2016,6 +2223,13 @@ function wireActionButtons() {
     }
   });
   on('.act-reset', () => resetSettings());
+  on('.act-status-text', async () => {
+    if (await copyText(buildStatusText())) {
+      bumpStat('shares');
+      showToast(t('statusTextCopied'));
+    }
+  });
+  on('.act-status-img', (btn) => downloadPosterWithToast(btn, 'status'));
 }
 
 function resetSettings() {
@@ -2306,6 +2520,7 @@ applyAlign(state.align, false);
 applyCardBg(state.cardBg, false);
 updateFxUI();
 updateMusicBtn();
+iconizeButtons();
 updateFullscreenBtn();
 initScrollFx();
 wireActionButtons();
@@ -2324,6 +2539,45 @@ if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) 
   });
 }
 
+// ====== SURPRISE OPENING (personalised status / WhatsApp links) ======
+let surprisePending = false;
+function maybeShowSurprise() {
+  if (!surpriseOverlay || !urlReceiver) return;
+  surprisePending = true;
+  const name = state.receiverName || urlReceiver;
+  if (surpriseTitleEl) surpriseTitleEl.textContent = fill(t('surpriseTitle'), { name });
+  if (surpriseSubEl) surpriseSubEl.textContent = fill(t('surpriseSub'), { name });
+  if (surpriseOpenBtn) {
+    surpriseOpenBtn.textContent = t('surpriseTap');
+    iconizeButtons();
+  }
+  surpriseOverlay.classList.remove('hidden');
+}
+function openSurprise() {
+  if (!surprisePending) return;
+  surprisePending = false;
+  surpriseOverlay.classList.add('hidden');
+  launchGrandCelebration();
+  // Reuse the voice button so the spoken wish matches the card exactly:
+  // greeting title + receiver name, personalised shayari, custom message.
+  if ('speechSynthesis' in window && voiceBtn && !voiceBtn.disabled) {
+    voiceBtn.click();
+  }
+  scrollToEl(wishCard);
+}
+if (surpriseOpenBtn) surpriseOpenBtn.addEventListener('click', openSurprise);
+if (surpriseOverlay) {
+  surpriseOverlay.addEventListener('click', (e) => {
+    if (e.target === surpriseOverlay) openSurprise();
+  });
+}
+document.addEventListener('keydown', (e) => {
+  if (!surprisePending) return;
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.key === 'Enter' || e.key === ' ') openSurprise();
+});
+
 // Routing on load is LAST (after the canvas engine above is initialized, so a
 // direct ?to= link can reveal the wish and celebrate immediately — calling
 // revealWish() earlier hit a TDZ ReferenceError on `confetti`).
@@ -2333,6 +2587,7 @@ if (isAdminMode) {
 } else if (urlReceiver) {
   bumpStat('views');
   revealWish(urlReceiver);
+  maybeShowSurprise();
 } else {
   showCard(entryCard);
 }
