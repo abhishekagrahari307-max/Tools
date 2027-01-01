@@ -208,7 +208,7 @@ test('Version 2.0 PWA: manifest, icons and a page-only service worker ship', () 
   ['new-year.html', 'new-year.css', 'new-year.js', 'vendor/qrcode-generator.js'].forEach((file) =>
     assert.ok(sw.includes(file), 'service worker should cache ' + file),
   );
-  assert.match(sw, /toolkit-new-year-v8/);
+  assert.match(sw, /toolkit-new-year-v9/);
   assert.match(newYearJs, /serviceWorker.*register\('\.\/new-year-sw\.js'\)/s);
 });
 
@@ -375,6 +375,16 @@ test('dual Magic Wish: generic status mode, remembered name, personal link maker
   assert.match(home, /homeShimmer/);
   assert.match(home, /homeDrift/);
   assert.match(home, /href="\.\/new-year\.html"/);
+});
+
+test('flip card robustness: grid-stacked faces, visibility swap, wrapping mobile nav', () => {
+  assert.match(newYearCss, /\.flip-inner \{\s*\n\s*display: grid;/, 'faces share one grid cell so heights always fit');
+  assert.match(newYearCss, /grid-area: 1 \/ 1/);
+  assert.match(newYearCss, /\.flip-inner:not\(\.flipped\) \.card-face-back,/);
+  assert.match(newYearCss, /\.flip-inner\.flipped \.card-face-front \{/);
+  assert.match(newYearCss, /visibility: hidden;/);
+  assert.match(newYearCss, /\.nav-links-premium \{\s*\n\s*flex-wrap: wrap;/, 'mobile nav wraps instead of clipping labels');
+  assert.match(newYearCss, /\.nav-indicator \{\s*\n\s*display: none;/, 'sliding indicator hidden on wrapped nav');
 });
 
 test('the design toolkit lists 16 resources with real outbound links', () => {
