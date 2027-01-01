@@ -65,11 +65,26 @@
     <a class="skip-link" href="#entryCard">⏭️ Skip to card</a>
 
     <div class="container">
-      <header class="hero no-print">
+      <nav id="premiumNav" class="premium-nav no-print" aria-label="Page sections">
+        <a class="nav-brand" href="#top">🎆 <span>ToolKit Pro</span><small>New Year 2027</small></a>
+        <div class="nav-links-premium" id="navLinks">
+          <span id="navIndicator" class="nav-indicator" aria-hidden="true"></span>
+          <a href="#entryCard" data-navlink="entryCard" data-i18n="navStudio">Studio</a>
+          <a href="#shayariSection" data-navlink="shayariSection" data-i18n="navShayari">शायरी</a>
+          <a href="#effectsSection" data-navlink="effectsSection" data-i18n="navEffects">Effects</a>
+          <a href="#gallerySection" data-navlink="gallerySection" data-i18n="navGallery">Gallery</a>
+          <a href="#festivalSection" data-navlink="festivalSection" data-i18n="navFestivals">Festivals</a>
+          <a href="#bulkCard" data-navlink="bulkCard" data-i18n="navBulk">Bulk Links</a>
+        </div>
+      </nav>
+
+      <header class="hero no-print" id="top">
         <span class="hero-pill" data-i18n="heroPill">✨ HAPPY NEW YEAR 2027 SPECIAL ✨</span>
-        <h1>
-          <span data-i18n="greetingPrefix">Happy New Year</span>
-          <span class="js-year">2027</span>
+        <h1 class="hero-title">
+          <span class="hero-word" style="--d: 0s">Happy</span>
+          <span class="hero-word" style="--d: 0.14s">New</span>
+          <span class="hero-word" style="--d: 0.28s">Year</span>
+          <span class="js-year hero-word hero-year-word" style="--d: 0.42s">2027</span>
         </h1>
         <p class="hero-subtitle" data-i18n="heroSub">
           Apna naam likho, 3D card flip karo, photo lagao, Hindi ya English shayari sunao — aur ek
@@ -82,6 +97,16 @@
           <div class="cd-box"><span class="cd-num" id="cdM">00</span><span class="cd-unit" data-i18n="cdMins">Minute</span></div>
           <div class="cd-box"><span class="cd-num" id="cdS">00</span><span class="cd-unit" data-i18n="cdSecs">Second</span></div>
         </div>
+        <div class="hero-actions">
+          <button id="heroCreateBtn" class="btn btn-gold magnetic" data-i18n="heroCreate">✨ Apni Wish Banayein</button>
+          <button id="heroCelebrateBtn" class="btn btn-outline magnetic" data-i18n="heroCelebrate">🎆 Celebrate Karein</button>
+          <button id="heroExploreBtn" class="btn btn-outline" data-i18n="heroExplore">🎴 Cards Explore Karein</button>
+          <button id="heroShareBtn" class="btn btn-outline" data-i18n="heroShare">💝 Khushi Share Karein</button>
+        </div>
+        <button id="scrollDownBtn" class="scroll-down" aria-label="Scroll down">
+          <span class="scroll-chevron" aria-hidden="true">⌄</span>
+          <span data-i18n="scrollDown">Neeche scroll karein</span>
+        </button>
       </header>
 
       <main>
@@ -123,9 +148,9 @@
             <div class="flip-scene">
               <div class="flip-inner" id="flipInner">
                 <!-- Front face -->
-                <section class="card card-face" aria-label="New Year greeting">
-                  <div class="badge">✨ HAPPY NEW YEAR ✨</div>
-                  <img id="cardPhoto" class="card-photo hidden" alt="" referrerpolicy="no-referrer" />
+                <section class="card card-face card-face-front" aria-label="New Year greeting">
+                  <div class="badge" id="cardBadge">✨ HAPPY NEW YEAR ✨</div>
+                  <div class="photo-frame hidden" id="photoFrame"><img id="cardPhoto" class="card-photo" alt="" referrerpolicy="no-referrer" /></div>
                   <h2 class="receiver-name" id="receiverDisplay" tabindex="-1">
                     Happy New Year, Dear Friend!
                   </h2>
@@ -156,7 +181,7 @@
                 <section class="card card-face card-face-back" aria-label="Custom message">
                   <h2 data-i18n="backMsgTitle">💌 Aapke Liye Khaas Message</h2>
                   <p class="custom-msg" id="customMsgDisplay"></p>
-                  <img id="qrImgBack" class="qr-img" alt="QR code for this greeting" />
+                  <img id="qrImgBack" class="qr-img qr-live-img" alt="QR code for this greeting" />
                   <p class="qr-caption" data-i18n="qrCaption">
                     Camera se scan karke ye greeting kholein
                   </p>
@@ -209,6 +234,27 @@
             <div class="theme-picker" id="themePicker" role="group" aria-label="Greeting themes"></div>
             <p class="theme-name" id="themeName"></p>
 
+            <label class="field-label" for="fontSelect" data-i18n="fontLabel">Card Font</label>
+            <select id="fontSelect" class="select-box" aria-label="Card font">
+              <option value="modern">Modern Sans</option>
+              <option value="elegant">Elegant Serif</option>
+              <option value="display">Bold Display</option>
+              <option value="hand">Handwritten</option>
+            </select>
+            <label class="field-label" for="alignSelect" data-i18n="alignLabel">Text Alignment</label>
+            <select id="alignSelect" class="select-box" aria-label="Text alignment">
+              <option value="left">⬅️ Left / बाएँ</option>
+              <option value="center" selected>↔️ Center / बीच में</option>
+              <option value="right">➡️ Right / दाएँ</option>
+            </select>
+            <label class="field-label" for="bgSelect" data-i18n="bgLabel">Card Background</label>
+            <select id="bgSelect" class="select-box" aria-label="Card background">
+              <option value="classic" selected>Classic</option>
+              <option value="glow">✨ Golden Glow</option>
+              <option value="stars">⭐ Starry Night</option>
+              <option value="frame">🖼️ Royal Frame</option>
+            </select>
+
             <label class="field-label" for="customMsgInput" data-i18n="customMsgLabel"
               >Aapka custom message (card ke peeche dikhega)</label
             >
@@ -239,7 +285,7 @@
             <span class="field-label" data-i18n="photoLabel">Apni photo lagayein (card par dikhegi, PNG mein bhi aayegi)</span>
             <div class="photo-row">
               <label class="btn btn-outline" for="photoInput" data-i18n="photoPick">📷 Photo Chunein</label>
-              <button id="removePhotoBtn" class="btn btn-outline hidden" data-i18n="removePhoto">
+              <button id="removePhotoBtn" class="btn btn-outline remove-photo-btn hidden" data-i18n="removePhoto">
                 Photo Hatayein
               </button>
             </div>
@@ -263,7 +309,7 @@
               <button id="voiceBtn" class="btn btn-outline" aria-pressed="false">
                 🔊 Voice Greeting Sunao
               </button>
-              <button id="musicBtn" class="btn btn-outline" aria-pressed="false">
+              <button id="musicBtn" class="btn btn-outline music-toggle-btn" aria-pressed="false">
                 🎵 Background Music
               </button>
             </div>
@@ -277,7 +323,7 @@
             <div class="divider"></div>
             <span class="field-label" data-i18n="qrTitle">QR se wish kholein</span>
             <div class="qr-row">
-              <img id="qrImgPanel" class="qr-img" alt="QR code for this greeting" />
+              <img id="qrImgPanel" class="qr-img qr-live-img" alt="QR code for this greeting" />
               <button id="downloadQrBtn" class="btn btn-outline" data-i18n="downloadQr">
                 ⬇️ QR Download
               </button>
@@ -345,6 +391,95 @@
             ← Wapas Wish Card par Jayein
           </button>
         </section>
+
+        <!-- 06. Shayari Collection -->
+        <section id="shayariSection" class="panel section-panel reveal no-print" aria-label="Shayari collection">
+          <h2 class="section-title" data-i18n="shayariCollectionTitle">📖 Shayari Collection</h2>
+          <p class="section-sub" data-i18n="shayariCollectionSub">Apni pasand ki shayari chunein — card par turant lag jayegi.</p>
+          <div class="chip-row" id="shayariFilters" role="group" aria-label="Shayari categories"></div>
+          <div class="shayari-grid" id="shayariGrid"></div>
+        </section>
+
+        <!-- 07. Celebration Effects Studio -->
+        <section id="effectsSection" class="panel section-panel reveal no-print" aria-label="Celebration effects">
+          <h2 class="section-title" data-i18n="effectsTitle">🎆 Celebration Effects Studio</h2>
+          <p class="section-sub" data-i18n="effectsSub">Fireworks, confetti aur particles ko apne control mein rakhein.</p>
+          <label class="field-label" for="fxIntensity" data-i18n="fxIntensityLabel">Fireworks Intensity</label>
+          <div class="fx-row">
+            <input type="range" id="fxIntensity" min="0" max="100" value="60" aria-label="Fireworks intensity" />
+            <span class="fx-val" id="fxIntensityVal">60%</span>
+          </div>
+          <div class="btn-row">
+            <button id="fxFireworksBtn" class="btn btn-gold" data-i18n="fxFireworks">🎇 Fireworks Volley</button>
+            <button id="fxConfettiBtn" class="btn btn-outline" data-i18n="fxConfetti">🎊 Confetti Burst</button>
+          </div>
+          <div class="btn-row">
+            <button id="particlesToggleBtn" class="btn btn-outline" aria-pressed="true" data-i18n="particlesLabel">✨ Gold Particles</button>
+            <button id="soundToggleBtn" class="btn btn-outline" aria-pressed="false" data-i18n="soundLabel">🔔 Sound Effects</button>
+            <button id="fullscreenBtn" class="btn btn-outline" data-i18n="fsEnter">🖥️ Fullscreen Celebration</button>
+          </div>
+        </section>
+
+        <!-- 08. Premium Card Gallery -->
+        <section id="gallerySection" class="panel section-panel reveal no-print" aria-label="Card gallery">
+          <div class="section-head-row">
+            <div>
+              <h2 class="section-title" data-i18n="galleryTitle">🎴 Premium Card Gallery</h2>
+              <p class="section-sub" data-i18n="gallerySub">Kisi bhi design par tap karein — theme card par turant apply ho jayega.</p>
+            </div>
+            <div class="gal-navs">
+              <button id="galleryPrev" class="btn btn-outline gal-nav-btn" aria-label="Pichhle designs">‹</button>
+              <button id="galleryNext" class="btn btn-outline gal-nav-btn" aria-label="Aghle designs">›</button>
+            </div>
+          </div>
+          <div class="gallery-track" id="galleryTrack"></div>
+        </section>
+
+        <!-- 09. Photo Greeting Maker -->
+        <section id="photoSection" class="panel section-panel reveal no-print" aria-label="Photo greeting maker">
+          <h2 class="section-title" data-i18n="photoMakerTitle">📷 Photo Greeting Maker</h2>
+          <p class="section-sub" data-i18n="photoMakerSub">Apni photo card par lagayein — photo is device par hi rehti hai, kuch upload nahi hota.</p>
+          <div class="photo-maker-row">
+            <img id="photoThumbSection" class="photo-thumb hidden" alt="Your greeting photo" referrerpolicy="no-referrer" />
+            <button id="photoPickBtn2" class="btn btn-gold" data-i18n="photoPick">📷 Photo Chunein</button>
+            <button class="btn btn-outline remove-photo-btn hidden" data-i18n="removePhoto">Photo Hatayein</button>
+          </div>
+          <p class="note-text" data-i18n="localPhotoNote">Ye photo is device par hi rahegi — share link mein nahi jayegi. PNG download mein zaroor aayegi.</p>
+        </section>
+
+        <!-- 10. QR Greeting Generator -->
+        <section id="qrSection" class="panel section-panel reveal no-print" aria-label="QR greeting generator">
+          <h2 class="section-title" data-i18n="qrTitle">QR se wish kholein</h2>
+          <p class="section-sub" data-i18n="qrSectionSub">Is QR ko scan karke koi bhi seedha aapki greeting khol sakta hai.</p>
+          <img id="qrImgSection" class="qr-img qr-live-img qr-big" alt="QR code for this greeting" />
+          <div class="btn-row qr-actions">
+            <button class="btn btn-gold act-download-qr" data-i18n="actQr">QR Download</button>
+            <button class="btn btn-outline act-copy-link" data-i18n="actCopy">Link Copy</button>
+          </div>
+        </section>
+
+        <!-- 13. Festival Collection -->
+        <section id="festivalSection" class="panel section-panel reveal no-print" aria-label="Festival collection">
+          <h2 class="section-title" data-i18n="festivalTitle">🏮 Festival Collection</h2>
+          <p class="section-sub" data-i18n="festivalSub">Diwali, Eid, Christmas, Holi — card ko usi rang mein badal dein.</p>
+          <div class="festival-grid" id="festivalGrid"></div>
+          <button id="festivalResetBtn" class="btn btn-outline hidden" data-i18n="festivalReset">🎆 New Year Mode Par Wapas</button>
+        </section>
+
+        <!-- 12. Download & Share Center -->
+        <section id="shareCenterSection" class="panel section-panel reveal no-print" aria-label="Download and share center">
+          <h2 class="section-title" data-i18n="shareCenterTitle">🎁 Download &amp; Share Center</h2>
+          <p class="section-sub" data-i18n="shareCenterSub">Ek hi jagah se saare actions — har button asal kaam karta hai.</p>
+          <div class="action-grid">
+            <button class="action-tile act-whatsapp"><span class="tile-icon" aria-hidden="true">📲</span><span data-i18n="actWhatsapp">WhatsApp Share</span></button>
+            <button class="action-tile act-copy-link"><span class="tile-icon" aria-hidden="true">🔗</span><span data-i18n="actCopy">Link Copy</span></button>
+            <button class="action-tile act-download-png"><span class="tile-icon" aria-hidden="true">⬇️</span><span data-i18n="actPng">PNG Download</span></button>
+            <button class="action-tile act-print"><span class="tile-icon" aria-hidden="true">🖨️</span><span data-i18n="actPrint">Print / PDF</span></button>
+            <button class="action-tile act-download-qr"><span class="tile-icon" aria-hidden="true">▦</span><span data-i18n="actQr">QR Download</span></button>
+            <button class="action-tile act-flip"><span class="tile-icon" aria-hidden="true">🔁</span><span data-i18n="actFlip">Card Flip</span></button>
+            <button class="action-tile act-reset"><span class="tile-icon" aria-hidden="true">🔄</span><span data-i18n="resetBtn">🔄 Reset Settings</span></button>
+          </div>
+        </section>
       </main>
 
       <footer class="site-footer no-print">
@@ -359,7 +494,7 @@
     <!-- Print-only greeting sheet (populated by the Print / PDF button) -->
     <section id="printSheet" class="print-sheet" aria-hidden="true">
       <h1 id="printReceiver">Happy New Year!</h1>
-      <div class="print-year js-year">2027</div>
+      <div class="print-year js-year" id="printYear">2027</div>
       <p class="print-shayari" id="printShayari"></p>
       <p class="print-msg" id="printMsg"></p>
       <p class="print-sender" id="printSender"></p>
