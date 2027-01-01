@@ -449,6 +449,11 @@ h2 {
 .name-char {
   display: inline-block;
   animation: namePop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  /* Paint solid accent: the parent h2 uses transparent fill with
+     background-clip:text, which does not paint through transformed
+     child spans in Chromium/WebKit (name would be invisible). */
+  -webkit-text-fill-color: var(--accent);
+  color: var(--accent);
 }
 .year-banner {
   font-size: 54px;
@@ -2651,4 +2656,24 @@ html {
   .card-face {
     transition: none !important;
   }
+}
+
+/* Receiver mode (shared link ?to= / ?status=1): editing options sirf
+   sender/creator ko dikhte hain — receiver ko sirf uski wish. */
+body.receiver-mode #personalizePanel,
+body.receiver-mode #shayariSection,
+body.receiver-mode #effectsSection,
+body.receiver-mode #gallerySection,
+body.receiver-mode #photoSection,
+body.receiver-mode #qrSection,
+body.receiver-mode #festivalSection,
+body.receiver-mode .personal-link-box,
+body.receiver-mode .act-reset {
+  display: none !important;
+}
+.receiver-cta {
+  text-align: center;
+}
+.receiver-cta .section-sub {
+  margin-bottom: 14px;
 }

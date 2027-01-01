@@ -185,6 +185,7 @@ const I18N = {
     localPhotoNote: 'Ye photo is device par hi rahegi — share link mein nahi jayegi. PNG download mein zaroor aayegi.',
     voiceBtn: '🔊 Voice Greeting Sunao',
     voiceStop: '⏹️ Voice Band Karo',
+    noVoiceNote: '🎁 Surprise kholein — wish card par padhein',
     musicBtn: '🎵 Background Music',
     musicOn: '🎵 Music Chal Raha Hai',
     downloadPng: '⬇️ Card PNG Download',
@@ -243,11 +244,11 @@ const I18N = {
     catFamily: 'Parivar',
     catMotivational: 'Motivational',
     catPrayer: '🙏 Prarthana',
-    surpriseTitle: '🎆 Welcome {name}!',
+    surpriseTitle: 'Welcome {name}!',
     surpriseSub: '{name}, kisi ne tumhare naam ek khaas Happy New Year wish banayi hai!',
     surpriseTap: '🎁 Kholne ke liye tap karein',
     surpriseNote: '🔊 Tap karte hi tumhare naam ki wish aur shayari sunayi degi',
-    surpriseTitleStatus: '🎆 Tumhare naam ki wish!',
+    surpriseTitleStatus: 'Tumhare naam ki wish!',
     surpriseSubStatus: 'Apna naam likho — tumhare naam ki khaas Happy New Year wish, shayari aur prarthana sunne ko milegi!',
     surpriseTapStatus: '✨ Mere Naam Ki Wish Kholein',
     surpriseNamePh: 'Tumhara naam likho…',
@@ -256,6 +257,8 @@ const I18N = {
     personalLinkPh: 'Jis dost ke liye link banana hai, uska naam likhein',
     personalLinkBtn: '🔗 Link Banao + Copy',
     personalLinkCopied: '🔗 {name} ka personal link copy ho gaya!',
+    receiverCtaSub: 'Ye wish khaas aapke liye bheji gayi hai 💝',
+    receiverCtaBtn: '✨ Apni khud ki wish banayein',
     personalLinkNameNeeded: 'Pehle dost ka naam likhein ✍️',
     actStatusText: 'Status Text Copy',
     actStatusImg: 'Status Image Download',
@@ -324,6 +327,7 @@ const I18N = {
     localPhotoNote: 'This photo stays on this device — it is not included in the share link. It will appear in the PNG download.',
     voiceBtn: '🔊 Play Voice Greeting',
     voiceStop: '⏹️ Stop Voice',
+    noVoiceNote: '🎁 Open the surprise — read your wish on the card',
     musicBtn: '🎵 Background Music',
     musicOn: '🎵 Music Playing',
     downloadPng: '⬇️ Download Card PNG',
@@ -382,11 +386,11 @@ const I18N = {
     catFamily: 'Family',
     catMotivational: 'Motivational',
     catPrayer: '🙏 Prayer',
-    surpriseTitle: '🎆 Welcome {name}!',
+    surpriseTitle: 'Welcome {name}!',
     surpriseSub: '{name}, someone made a special Happy New Year wish in your name!',
     surpriseTap: '🎁 Tap to open your surprise',
     surpriseNote: '🔊 Your wish and shayari will be spoken aloud when you tap',
-    surpriseTitleStatus: '🎆 A wish in your name!',
+    surpriseTitleStatus: 'A wish in your name!',
     surpriseSubStatus: 'Type your name — your special Happy New Year wish, shayari and prayer awaits!',
     surpriseTapStatus: '✨ Open My Name Wish',
     surpriseNamePh: 'Type your name…',
@@ -395,6 +399,8 @@ const I18N = {
     personalLinkPh: 'Type the friend name for the link',
     personalLinkBtn: '🔗 Create + Copy Link',
     personalLinkCopied: '🔗 Personal link for {name} copied!',
+    receiverCtaSub: 'This wish was sent specially for you 💝',
+    receiverCtaBtn: '✨ Create your own wish',
     personalLinkNameNeeded: 'Please type the name first ✍️',
     actStatusText: 'Copy Status Text',
     actStatusImg: 'Download Status Image',
@@ -472,6 +478,13 @@ const urlFont = FONTS[params.get('font')] ? params.get('font') : null;
 const urlAlign = TEXT_ALIGNS.includes(params.get('align')) ? params.get('align') : null;
 const urlCardBg = CARD_BGS.includes(params.get('bg')) ? params.get('bg') : null;
 const urlFestival = FESTIVALS[params.get('festival')] ? params.get('festival') : null;
+const urlStatus = params.get('status') === '1';
+// Sender vs receiver: saare editing options (naam/theme/font/message/...) sirf
+// creator (sender) ke paas. Shared link (?to= / ?status=1) kholne wala receiver
+// hai — use sirf uski wish dikhegi. Sender apna link dobara edit karne ke liye
+// saaf URL (bina params wala page) ya &admin=1 khole.
+const isReceiverVisit = !isAdminMode && (!!urlReceiver || urlStatus);
+if (isReceiverVisit && document.body) document.body.classList.add('receiver-mode');
 
 // ====== STATE ======
 const storedTheme = (() => { try { return localStorage.getItem('ny_theme'); } catch (e) { return null; } })();
@@ -1133,6 +1146,8 @@ function updateVoiceBtn() {
   if (!('speechSynthesis' in window)) {
     voiceBtn.disabled = true;
     voiceBtn.textContent = state.lang === 'hi' ? '🔊 Voice is device par nahi hai' : '🔊 Voice not available on this device';
+    const noteEl = document.querySelector('.surprise-note');
+    if (noteEl) noteEl.textContent = t('noVoiceNote');
     iconizeButtons();
     return;
   }
@@ -2713,6 +2728,25 @@ document.addEventListener('keydown', (e) => {
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (e.key === 'Enter' || e.key === ' ') openSurprise();
 });
+
+// Receiver mode: shared link kholne wale ko editing options nahi dikhte —
+// personalize/shayari/effects/gallery/photo/qr/festival panels chhupe rehte hain.
+// Receiver ko sirf card + download/share actions + apna card banane ka CTA dikhta hai.
+function applyReceiverMode() {
+  if (!isReceiverVisit) return;
+  document.body.classList.add('receiver-mode');
+  ['personalizePanel', 'shayariSection', 'effectsSection', 'gallerySection', 'photoSection', 'qrSection', 'festivalSection'].forEach((id) => {
+    const el = $(id);
+    if (el) el.classList.add('hidden');
+  });
+  document.querySelectorAll('[data-navlink]').forEach((a) => {
+    if (['shayariSection', 'effectsSection', 'gallerySection', 'festivalSection', 'bulkCard'].includes(a.getAttribute('data-navlink'))) a.classList.add('hidden');
+  });
+  if (heroExploreBtn) heroExploreBtn.classList.add('hidden');
+  const cta = $('receiverCta');
+  if (cta) cta.classList.remove('hidden');
+}
+applyReceiverMode();
 
 // Routing on load is LAST (after the canvas engine above is initialized, so a
 // direct ?to= link can reveal the wish and celebrate immediately — calling
