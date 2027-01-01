@@ -185,6 +185,7 @@ const I18N = {
     localPhotoNote: 'Ye photo is device par hi rahegi — share link mein nahi jayegi. PNG download mein zaroor aayegi.',
     voiceBtn: '🔊 Voice Greeting Sunao',
     voiceStop: '⏹️ Voice Band Karo',
+    noVoiceNote: '🎁 Surprise kholein — wish card par padhein',
     musicBtn: '🎵 Background Music',
     musicOn: '🎵 Music Chal Raha Hai',
     downloadPng: '⬇️ Card PNG Download',
@@ -243,11 +244,11 @@ const I18N = {
     catFamily: 'Parivar',
     catMotivational: 'Motivational',
     catPrayer: '🙏 Prarthana',
-    surpriseTitle: '🎆 Welcome {name}!',
+    surpriseTitle: 'Welcome {name}!',
     surpriseSub: '{name}, kisi ne tumhare naam ek khaas Happy New Year wish banayi hai!',
     surpriseTap: '🎁 Kholne ke liye tap karein',
     surpriseNote: '🔊 Tap karte hi tumhare naam ki wish aur shayari sunayi degi',
-    surpriseTitleStatus: '🎆 Tumhare naam ki wish!',
+    surpriseTitleStatus: 'Tumhare naam ki wish!',
     surpriseSubStatus: 'Apna naam likho — tumhare naam ki khaas Happy New Year wish, shayari aur prarthana sunne ko milegi!',
     surpriseTapStatus: '✨ Mere Naam Ki Wish Kholein',
     surpriseNamePh: 'Tumhara naam likho…',
@@ -324,6 +325,7 @@ const I18N = {
     localPhotoNote: 'This photo stays on this device — it is not included in the share link. It will appear in the PNG download.',
     voiceBtn: '🔊 Play Voice Greeting',
     voiceStop: '⏹️ Stop Voice',
+    noVoiceNote: '🎁 Open the surprise — read your wish on the card',
     musicBtn: '🎵 Background Music',
     musicOn: '🎵 Music Playing',
     downloadPng: '⬇️ Download Card PNG',
@@ -382,11 +384,11 @@ const I18N = {
     catFamily: 'Family',
     catMotivational: 'Motivational',
     catPrayer: '🙏 Prayer',
-    surpriseTitle: '🎆 Welcome {name}!',
+    surpriseTitle: 'Welcome {name}!',
     surpriseSub: '{name}, someone made a special Happy New Year wish in your name!',
     surpriseTap: '🎁 Tap to open your surprise',
     surpriseNote: '🔊 Your wish and shayari will be spoken aloud when you tap',
-    surpriseTitleStatus: '🎆 A wish in your name!',
+    surpriseTitleStatus: 'A wish in your name!',
     surpriseSubStatus: 'Type your name — your special Happy New Year wish, shayari and prayer awaits!',
     surpriseTapStatus: '✨ Open My Name Wish',
     surpriseNamePh: 'Type your name…',
@@ -1133,6 +1135,8 @@ function updateVoiceBtn() {
   if (!('speechSynthesis' in window)) {
     voiceBtn.disabled = true;
     voiceBtn.textContent = state.lang === 'hi' ? '🔊 Voice is device par nahi hai' : '🔊 Voice not available on this device';
+    const noteEl = document.querySelector('.surprise-note');
+    if (noteEl) noteEl.textContent = t('noVoiceNote');
     iconizeButtons();
     return;
   }

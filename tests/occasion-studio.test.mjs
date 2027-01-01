@@ -91,3 +91,11 @@ test('audit P0/P1: reveal gating, single h1, occasion label/PNG/PWA, no fixed bg
   assert.doesNotMatch(css, /background-attachment:\s*fixed/, 'no fixed background attachment');
   assert.ok(existsSync(join(root, 'occasion-studio.webmanifest')), 'occasion manifest exists');
 });
+
+test('audit screenshots: receiver name chars always paint; no clipped emoji in surprise heading', () => {
+  const nyCss = read('new-year.css');
+  const nyJs = read('new-year.js');
+  assert.match(nyCss, /\.name-char \{[^}]*-webkit-text-fill-color: var\(--accent\)/, 'name chars paint solid accent (immune to parent background-clip:text)');
+  assert.doesNotMatch(nyJs, /surpriseTitle: '\u{1F386}/, 'no emoji inside the gradient-clipped surprise heading');
+  assert.match(nyJs, /noVoiceNote/, 'devices without speechSynthesis get an honest surprise note');
+});
