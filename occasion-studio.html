@@ -18,6 +18,29 @@
       property="og:url"
       content="https://abhishekagrahari307-max.github.io/Tools/occasion-studio.html"
     />
+    <link
+      rel="canonical"
+      href="https://abhishekagrahari307-max.github.io/Tools/occasion-studio.html"
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="🎉 Occasion Studio — Har mauka, ek khaas wish!" />
+    <meta
+      name="twitter:description"
+      content="Birthday, Anniversary, Housewarming, Baby Shower, Wedding, Engagement — naam wala surprise card, shayari, prarthana aur awaaz mein wish, ek chhote link mein."
+    />
+    <link rel="manifest" href="./occasion-studio.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Occasion Studio",
+        "url": "https://abhishekagrahari307-max.github.io/Tools/occasion-studio.html",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["hi", "en"],
+        "description": "Multi-occasion surprise wish maker: birthday, anniversary, housewarming, baby shower, wedding and engagement cards with a personal link, shayari, prayer and voice wish. No login; photos stay on the device."
+      }
+    </script>
     <title>Occasion Studio — Har mauka, ek khaas wish!</title>
     <link
       rel="icon"
@@ -203,6 +226,7 @@
               Friend ka naam likhein — uske naam ki khaas wish wala link banega aur copy ho jayega.
             </p>
             <div class="field">
+              <label class="sr-only" for="personalNameInput" data-i18n="personalLabel">Friend ka naam</label>
               <input
                 id="personalNameInput"
                 type="text"
@@ -234,6 +258,9 @@
               </button>
               <button id="statusTextBtn" class="btn btn-ghost wide" type="button">
                 <span class="ic" aria-hidden="true">📋</span><span data-i18n="statusCopyBtn">Status text copy karein</span>
+              </button>
+              <button id="downloadPngBtn" class="btn btn-ghost wide" type="button">
+                <span class="ic" aria-hidden="true">🖼️</span><span data-i18n="downloadPng">Card PNG download</span>
               </button>
             </div>
             <p class="hint" data-i18n="shareNote">
