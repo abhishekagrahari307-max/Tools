@@ -67,3 +67,27 @@ test('forwarded personal links keep their receiver; status links stay pure', () 
   assert.match(nyJs, /extra && extra\.status/, 'new-year status links exclude any fixed receiver');
   assert.match(js, /extra && extra\.status/, 'occasion status links exclude any fixed receiver');
 });
+
+test('audit P0: viewer name never overwrites the sender field (NY state separation)', () => {
+  const nyJs = read('new-year.js');
+  assert.doesNotMatch(nyJs, /customSenderInput\.value = cleanName/, 'viewer name must not overwrite the sender field');
+  assert.doesNotMatch(nyJs, /if \(customSenderInput\) customSenderInput\.value = ''/, 'generic peek must not clear the sender field');
+  assert.match(nyJs, /senderDisplay\.textContent = currentSender\(\)/, 'card sender always matches the share sender');
+  assert.match(nyJs, /buildShareUrl\(null, \{ to: friendName, sender: bulkSender \}\)/, 'bulk links use the shared serializer (custom message included)');
+});
+
+test('audit P0/P1: reveal gating, single h1, occasion label/PNG/PWA, no fixed bg', () => {
+  const nyCss = read('new-year.css');
+  const nyHtml = read('new-year.html');
+  assert.match(nyCss, /body\.reveal-on \.reveal \{/, 'reveal hidden state is JS-gated (visible without JS)');
+  assert.match(read('new-year.js'), /classList\.add\('reveal-on'\)/);
+  assert.equal((nyHtml.match(/<h1[\s>]/g) || []).length, 1, 'exactly one h1');
+  assert.match(html, /for="personalNameInput"/, 'personal name input has an explicit label');
+  assert.match(html, /id="downloadPngBtn"/, 'occasion PNG export button present');
+  assert.match(js, /function downloadCardPng/, 'occasion PNG export implemented');
+  assert.match(html, /rel="canonical"/);
+  assert.match(html, /rel="manifest" href="\.\/occasion-studio\.webmanifest"/);
+  assert.match(js, /navigator\.serviceWorker\.register\('\.\/new-year-sw\.js'\)/, 'occasion registers the shared SW');
+  assert.doesNotMatch(css, /background-attachment:\s*fixed/, 'no fixed background attachment');
+  assert.ok(existsSync(join(root, 'occasion-studio.webmanifest')), 'occasion manifest exists');
+});

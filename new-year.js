@@ -1279,10 +1279,10 @@ function fitMessageForUrl(msg) {
   return out;
 }
 
-function buildShareUrl(extra) {
-  const sender = currentSender();
+function buildShareUrl(extra, overrides) {
   const wantsStatus = !!(extra && extra.status);
-  const to = wantsStatus ? '' : customToInput.value.trim() || urlReceiver;
+  const sender = (overrides && overrides.sender) || currentSender();
+  const to = wantsStatus ? '' : (overrides && overrides.to) || customToInput.value.trim() || urlReceiver;
   const q = new URLSearchParams();
   if (sender && sender !== CONFIG.defaultSender) q.set('from', sender);
   if (to) q.set('to', to);
@@ -1765,9 +1765,8 @@ function revealWish(name, keepShayari = false) {
     try {
       localStorage.setItem('ny_viewer_name', cleanName);
     } catch (e) {}
-    customSenderInput.value = cleanName;
   }
-  senderDisplay.textContent = urlSender || CONFIG.defaultSender;
+  senderDisplay.textContent = currentSender();
   if (!keepShayari) {
     const list = getShayaris();
     const prayerIdxs = list
@@ -1914,16 +1913,7 @@ generateBulkBtn.addEventListener('click', () => {
   const fragment = document.createDocumentFragment();
 
   rawNames.forEach((friendName, rowIdx) => {
-    const q = new URLSearchParams();
-    q.set('to', friendName);
-    q.set('from', bulkSender);
-    if (state.theme !== 'midnight') q.set('theme', state.theme);
-    if (state.lang === 'en') q.set('lang', 'en');
-    if (state.font !== 'modern') q.set('font', state.font);
-    if (state.align !== 'center') q.set('align', state.align);
-    if (state.cardBg !== 'classic') q.set('bg', state.cardBg);
-    if (state.festival) q.set('festival', state.festival);
-    const personalUrl = `${getBaseUrl()}?${q.toString()}`;
+    const personalUrl = buildShareUrl(null, { to: friendName, sender: bulkSender }).url;
     const waText =
       state.lang === 'en'
         ? `✨ *Happy New Year ${CONFIG.year}, ${friendName}!* 🎆\n\n*${bulkSender}* has made a special surprise card in your name — open it now 👇\n${personalUrl}`
@@ -2295,8 +2285,7 @@ if (genPersonalLinkBtn) {
       if (personalNameInput) personalNameInput.focus({ preventScroll: true });
       return;
     }
-    customToInput.value = name;
-    const url = buildShareUrl().url;
+    const url = buildShareUrl(null, { to: name }).url;
     if (personalLinkOut) {
       personalLinkOut.value = url;
       personalLinkOut.classList.remove('hidden');
@@ -2348,6 +2337,7 @@ function initScrollFx() {
   if (reducedMotion || !('IntersectionObserver' in window)) {
     revealEls.forEach((el) => el.classList.add('in-view'));
   } else {
+    document.body.classList.add('reveal-on');
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((en) => {
@@ -2682,7 +2672,6 @@ function openSurprise() {
         // A generic peek must not overwrite the remembered name/sender.
         try { localStorage.removeItem('ny_viewer_name'); } catch (e) {}
         if (viewerNameInput) viewerNameInput.value = '';
-        if (customSenderInput) customSenderInput.value = '';
       }
     }
     surpriseUseGeneric = false;

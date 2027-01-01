@@ -102,7 +102,7 @@ test('the New Year card personalises from ?to=, ?from= and ?admin=1', () => {
   assert.match(newYearJs, /params\.get\('to'\)/);
   assert.match(newYearJs, /params\.get\('from'\)/);
   assert.match(newYearJs, /params\.get\('admin'\) === '1'/);
-  assert.match(newYearJs, /q\.set\('to', friendName\)/, 'bulk links carry ?to=');
+  assert.match(newYearJs, /buildShareUrl\(null, \{ to: friendName, sender: bulkSender \}\)/, 'bulk links carry ?to= via the shared serializer');
   assert.match(newYearJs, /wa\.me\/\?text=/, 'WhatsApp share');
   // 6 Hindi + 6 English shayari, three <br/>-separated lines each.
   assert.ok((newYearJs.match(/<br\/>/g) || []).length >= 36, 'expected shayari lines in both languages');
@@ -208,7 +208,7 @@ test('Version 2.0 PWA: manifest, icons and a page-only service worker ship', () 
   ['new-year.html', 'new-year.css', 'new-year.js', 'vendor/qrcode-generator.js'].forEach((file) =>
     assert.ok(sw.includes(file), 'service worker should cache ' + file),
   );
-  assert.match(sw, /toolkit-new-year-v11/);
+  assert.match(sw, /toolkit-new-year-v12/);
   assert.match(newYearJs, /serviceWorker.*register\('\.\/new-year-sw\.js'\)/s);
 });
 

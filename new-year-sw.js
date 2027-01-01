@@ -6,7 +6,7 @@
  * updates appear immediately when online) and lets every other request —
  * including all other ToolKit Pro pages — go straight to the network.
  */
-const CACHE = 'toolkit-new-year-v11';
+const CACHE = 'toolkit-new-year-v12';
 const ASSETS = [
   './new-year.html',
   './new-year.css',
@@ -17,6 +17,10 @@ const ASSETS = [
   './new-year.webmanifest',
   './new-year-icon-192.png',
   './new-year-icon-512.png',
+  './occasion-studio.html',
+  './occasion-studio.css',
+  './occasion-studio.js',
+  './occasion-studio.webmanifest',
 ];
 
 self.addEventListener('install', (event) => {
@@ -57,7 +61,8 @@ self.addEventListener('fetch', (event) => {
 
   const file = url.pathname.split('/').pop();
   const isAsset = ASSETS.some((asset) => asset.endsWith('/' + file));
-  const isNavigation = request.mode === 'navigate' && file === 'new-year.html';
+  const isNavigation =
+    request.mode === 'navigate' && (file === 'new-year.html' || file === 'occasion-studio.html');
   if (!isAsset && !isNavigation) return; // passthrough: default network handling
 
   event.respondWith(
@@ -73,7 +78,7 @@ self.addEventListener('fetch', (event) => {
         const hit = await caches.match(request, { ignoreSearch: true });
         if (hit) return hit;
         if (isNavigation) {
-          const page = await caches.match('./new-year.html', { ignoreSearch: true });
+          const page = await caches.match('./' + file, { ignoreSearch: true });
           if (page) return page;
         }
         return new Response('', { status: 504, statusText: 'Offline' });

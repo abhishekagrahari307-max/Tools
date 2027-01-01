@@ -250,6 +250,8 @@ const I18N = {
     personalDesc:
       'Friend ka naam likhein — uske naam ki khaas wish wala link banega aur copy ho jayega.',
     personalPh: 'Jaise: Rahul, Priya, Mummy…',
+    personalLabel: 'Friend ka naam',
+    downloadPng: 'Card PNG download',
     genBtn: 'Personal link banayein',
     waPersonalBtn: 'WhatsApp par bhejein',
     quickTitle: 'Turant share',
@@ -333,6 +335,8 @@ const I18N = {
     personalDesc:
       "Type a friend's name — a special wish link in their name will be created and copied.",
     personalPh: 'e.g. Rahul, Priya, Mom…',
+    personalLabel: "Friend's name",
+    downloadPng: 'Download card PNG',
     genBtn: 'Create personal link',
     waPersonalBtn: 'Send on WhatsApp',
     quickTitle: 'Quick share',
@@ -513,10 +517,10 @@ function fitMessageForUrl(msg) {
   if (out !== trimmed) out = `${out.trimEnd()}…`;
   return out;
 }
-function buildShareUrl(extra) {
-  const sender = currentSender();
+function buildShareUrl(extra, overrides) {
+  const sender = (overrides && overrides.sender) || currentSender();
   const wantsStatus = !!(extra && extra.status);
-  const to = wantsStatus ? '' : toInput.value.trim();
+  const to = wantsStatus ? '' : (overrides && overrides.to) || toInput.value.trim();
   const q = new URLSearchParams();
   if (state.occasion !== 'birthday') q.set('occasion', state.occasion);
   if (to) q.set('to', to);
@@ -1035,10 +1039,7 @@ $('#genPersonalLinkBtn').addEventListener('click', async () => {
     personalNameInput.focus({ preventScroll: true });
     return;
   }
-  toInput.value = name;
-  state.receiverName = name;
-  renderCard();
-  const url = buildShareUrl().url;
+  const url = buildShareUrl(null, { to: name }).url;
   personalLinkOut.value = url;
   personalLinkOut.classList.remove('hidden');
   waPersonalBtn.classList.remove('hidden');
@@ -1079,6 +1080,141 @@ if (surpriseNameInput) {
   });
 }
 
+// ====== CARD PNG EXPORT (preview = PNG = QR = shared link) ======
+function loadImg(src, timeoutMs = 3000) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    let done = false;
+    const timer = setTimeout(() => {
+      if (!done) {
+        done = true;
+        resolve(null);
+      }
+    }, timeoutMs);
+    img.onload = () => {
+      if (!done) {
+        done = true;
+        clearTimeout(timer);
+        resolve(img);
+      }
+    };
+    img.onerror = () => {
+      if (!done) {
+        done = true;
+        clearTimeout(timer);
+        resolve(null);
+      }
+    };
+    img.src = src;
+  });
+}
+function wrapCanvasText(g, text, cx, y, maxW, lineH) {
+  const words = String(text).split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (line && g.measureText(test).width > maxW) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  lines.forEach((l, i) => g.fillText(l, cx, y + i * lineH));
+  return y + lines.length * lineH;
+}
+async function downloadCardPng() {
+  const cs = getComputedStyle(document.body);
+  const pick = (name, fb) => cs.getPropertyValue(name).trim() || fb;
+  const c1 = pick('--card1', '#182a57');
+  const c2 = pick('--card2', '#0b1533');
+  const accent = pick('--accent', '#f6d488');
+  const ink = pick('--ink', '#f7f2e7');
+  const muted = pick('--muted', '#b8c1de');
+  const W = 1080;
+  const H = 1350;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  if (!g) return;
+  const grad = g.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, c1);
+  grad.addColorStop(1, c2);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, W, H);
+  g.strokeStyle = accent;
+  g.lineWidth = 6;
+  g.strokeRect(36, 36, W - 72, H - 72);
+  g.textAlign = 'center';
+  const occ = getOcc();
+  const L = occ[state.lang];
+  let drewPhoto = false;
+  if (state.photoDataUrl) {
+    const img = await loadImg(state.photoDataUrl);
+    if (img) {
+      g.save();
+      g.beginPath();
+      g.arc(W / 2, 300, 150, 0, Math.PI * 2);
+      g.clip();
+      const side = Math.max(img.width, img.height);
+      g.drawImage(img, W / 2 - side / 2, 300 - side / 2, side, side);
+      g.restore();
+      g.strokeStyle = accent;
+      g.lineWidth = 8;
+      g.beginPath();
+      g.arc(W / 2, 300, 150, 0, Math.PI * 2);
+      g.stroke();
+      drewPhoto = true;
+    }
+  }
+  if (!drewPhoto) {
+    g.font = '170px serif';
+    g.fillStyle = ink;
+    g.fillText(occ.emoji, W / 2, 350);
+  }
+  let y = 520;
+  g.fillStyle = accent;
+  g.font = '800 66px Georgia, serif';
+  y = wrapCanvasText(g, L.title, W / 2, y, W - 190, 80);
+  g.fillStyle = ink;
+  g.font = '600 44px system-ui, sans-serif';
+  y = wrapCanvasText(g, fill(t('forName'), { name: displayName() }), W / 2, y + 16, W - 190, 58);
+  g.font = 'italic 40px Georgia, serif';
+  y = wrapCanvasText(g, personalizedWish(), W / 2, y + 36, W - 220, 56);
+  if (state.customMessage.trim()) {
+    g.fillStyle = muted;
+    g.font = '38px system-ui, sans-serif';
+    y = wrapCanvasText(g, state.customMessage.trim(), W / 2, y + 28, W - 240, 52);
+  }
+  g.fillStyle = accent;
+  g.font = '700 40px system-ui, sans-serif';
+  g.fillText(`${t('withLove')} ${currentSender()}`, W / 2, y + 44);
+  if (currentQrDataUrl) {
+    const qr = await loadImg(currentQrDataUrl);
+    if (qr) {
+      const qs = 230;
+      g.fillStyle = '#ffffff';
+      g.fillRect(W / 2 - qs / 2 - 14, H - 330, qs + 28, qs + 28);
+      g.drawImage(qr, W / 2 - qs / 2, H - 316, qs, qs);
+    }
+  }
+  g.fillStyle = muted;
+  g.font = '30px system-ui, sans-serif';
+  g.fillText('Occasion Studio', W / 2, H - 62);
+  const a = document.createElement('a');
+  a.href = c.toDataURL('image/png');
+  a.download = 'occasion-card.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+$('#downloadPngBtn').addEventListener('click', () => {
+  downloadCardPng().catch(() => {});
+});
+
 // ====== ROUTING (LAST — canvas engine above must be initialized first) ======
 document.body.dataset.theme = state.theme;
 applyI18n();
@@ -1096,4 +1232,11 @@ if (urlReceiver) {
   maybeShowSurprise();
 } else {
   maybeShowSurprise();
+}
+
+// Shared root-scope service worker (also caches this page's assets).
+if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+  try {
+    navigator.serviceWorker.register('./new-year-sw.js').catch(() => {});
+  } catch (e) {}
 }

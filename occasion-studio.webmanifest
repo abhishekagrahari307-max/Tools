@@ -1,0 +1,24 @@
+{
+  "name": "Occasion Studio — ToolKit",
+  "short_name": "Occasion",
+  "description": "Birthday, Anniversary, Housewarming, Baby Shower, Wedding aur Engagement ke liye naam wala surprise card aur chhota personal link.",
+  "start_url": "./occasion-studio.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070d1f",
+  "theme_color": "#0a1226",
+  "icons": [
+    {
+      "src": "./new-year-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./new-year-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
