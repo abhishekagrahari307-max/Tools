@@ -2605,3 +2605,47 @@ html {
     animation: none !important;
   }
 }
+/* ================= V6 flip-card robustness + mobile nav wrap ================= */
+/* Both faces share one grid cell, so the card is always as tall as the
+   taller face (back-face QR/buttons can never spill over the front).
+   The visibility swap guarantees only the active face paints even on
+   browsers/webviews that mishandle backface-visibility. */
+.flip-inner {
+  display: grid;
+}
+.card-face {
+  grid-area: 1 / 1;
+  transition: visibility 0s linear 0.42s;
+}
+.card-face-back {
+  position: relative;
+  inset: auto;
+  overflow-y: visible;
+}
+.flip-inner:not(.flipped) .card-face-back,
+.flip-inner.flipped .card-face-front {
+  visibility: hidden;
+}
+@media (max-width: 640px) {
+  .nav-links-premium {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .nav-indicator {
+    display: none;
+  }
+  .year-banner {
+    font-size: 44px;
+  }
+  .card-face-back h2 {
+    font-size: 21px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-face {
+    transition: none !important;
+  }
+}
