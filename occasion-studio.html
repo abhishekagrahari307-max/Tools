@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a1226" />
+    <meta
+      name="description"
+      content="Birthday, Anniversary, Housewarming, Baby Shower, Wedding, Engagement — har mauke ke liye naam wala surprise card aur chhota personal link. Bina login, bina upload."
+    />
+    <meta property="og:title" content="🎉 Occasion Studio — Har mauka, ek khaas wish!" />
+    <meta
+      property="og:description"
+      content="Occasion chunein, theme lagayein, naam likhein — aur ek chhota personal link bhejein jismein surprise, shayari aur awaaz mein wish milegi."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://abhishekagrahari307-max.github.io/Tools/occasion-studio.html"
+    />
+    <title>Occasion Studio — Har mauka, ek khaas wish!</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎉</text></svg>"
+    />
+    <link rel="stylesheet" href="./occasion-studio.css" />
+  </head>
+  <body data-theme="midnight">
+    <div id="floatLayer" aria-hidden="true"></div>
+    <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <header class="topbar">
+      <div class="shell nav-wrap">
+        <a class="brand" href="./occasion-studio.html">
+          <span class="brand-emoji" aria-hidden="true">🎉</span>
+          <span class="brand-text">
+            <strong>Occasion Studio</strong>
+            <small data-i18n="brandSub">HAR MAUKA · EK KHAAS WISH</small>
+          </span>
+        </a>
+        <nav class="topnav" aria-label="Sections">
+          <a href="#occasions" data-i18n="navOccasions">Occasions</a>
+          <a href="#studio" data-i18n="navStudio">Studio</a>
+          <a href="#share" data-i18n="navShare">Share</a>
+        </nav>
+        <button id="langToggle" class="btn btn-ghost btn-sm" type="button">EN</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero shell">
+        <span class="hero-badge" data-i18n="heroBadge"
+          >🎉 Birthday se Baby Shower tak — sab ek jagah!</span
+        >
+        <h1 data-i18n="heroTitle">Har mauka, ek khaas wish! 🎂</h1>
+        <p class="hero-sub" data-i18n="heroSub">
+          Occasion chunein, theme lagayein, naam likhein — aur ek chhota sa personal link bhej dein.
+          Dusra phone kholega to surprise, shayari aur awaaz mein wish milegi!
+        </p>
+        <div class="hero-btns">
+          <a class="btn btn-primary" href="#occasions">
+            <span class="ic" aria-hidden="true">🎂</span><span data-i18n="heroPick">Occasion chunein</span>
+          </a>
+          <button id="heroCelebrateBtn" class="btn btn-ghost" type="button">
+            <span class="ic" aria-hidden="true">🎆</span><span data-i18n="heroCelebrate">Celebrate karein</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="occasions" class="shell section">
+        <h2 class="section-title" data-i18n="occTitle">🎂 Kaunsa mauka hai?</h2>
+        <p class="section-sub" data-i18n="occSub">
+          Ek occasion chunein — card, wishes aur animation usi ke hisaab se badal jayega.
+        </p>
+        <div id="occasionGrid" class="occ-grid"></div>
+        <noscript><p>Occasions dekhne ke liye JavaScript chaloo karein.</p></noscript>
+      </section>
+
+      <section id="studio" class="shell section">
+        <h2 class="section-title" data-i18n="studioTitle">✨ Apna card banayein</h2>
+        <p class="section-sub" data-i18n="studioSub">
+          Naam, theme aur message badlein — card, QR aur share link turant update hoga.
+        </p>
+        <div class="studio-grid">
+          <aside class="panel controls" aria-label="Card settings">
+            <div class="field">
+              <label for="toInput" data-i18n="toLabel">Kiske liye? (Receiver ka naam)</label>
+              <input
+                id="toInput"
+                type="text"
+                maxlength="60"
+                autocomplete="off"
+                data-i18n-ph="toPh"
+                placeholder="Jaise: Priya"
+              />
+            </div>
+            <div class="field">
+              <label for="fromInput" data-i18n="fromLabel">Kisne bheja? (Aapka naam)</label>
+              <input id="fromInput" type="text" maxlength="60" autocomplete="off" placeholder="Abhishek" />
+            </div>
+            <div class="field">
+              <span class="label-text" data-i18n="themeLabel">Theme</span>
+              <div id="themeRow" class="theme-row" role="group" aria-label="Theme">
+                <button class="theme-swatch" type="button" data-set-theme="midnight" aria-pressed="true">
+                  <span class="swatch-dot sw-midnight"></span><span data-i18n="themeMidnight">Midnight Gold</span>
+                </button>
+                <button class="theme-swatch" type="button" data-set-theme="royal" aria-pressed="false">
+                  <span class="swatch-dot sw-royal"></span><span data-i18n="themeRoyal">Royal Purple</span>
+                </button>
+                <button class="theme-swatch" type="button" data-set-theme="pastel" aria-pressed="false">
+                  <span class="swatch-dot sw-pastel"></span><span data-i18n="themePastel">Pastel Blossom</span>
+                </button>
+                <button class="theme-swatch" type="button" data-set-theme="ocean" aria-pressed="false">
+                  <span class="swatch-dot sw-ocean"></span><span data-i18n="themeOcean">Ocean Breeze</span>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="msgInput" data-i18n="msgLabel">Khaas sandesh (card ke peeche chhapega)</label>
+              <textarea id="msgInput" rows="3" maxlength="200"></textarea>
+              <p class="hint" data-i18n="msgHint">
+                Ye message personal link mein bhi jayega. Photo link mein nahi jati — sirf aapke device
+                par dikhti hai.
+              </p>
+            </div>
+            <div class="field">
+              <span class="label-text" data-i18n="photoLabel">Photo (sirf preview ke liye)</span>
+              <div class="photo-row">
+                <label class="btn btn-ghost" for="photoInput">
+                  <span class="ic" aria-hidden="true">📷</span><span data-i18n="photoPick">Photo chunein</span>
+                </label>
+                <input id="photoInput" type="file" accept="image/*" hidden />
+                <img id="photoThumb" class="photo-thumb hidden" alt="" />
+                <button id="removePhotoBtn" class="btn btn-danger hidden" type="button">
+                  <span class="ic" aria-hidden="true">🗑️</span><span data-i18n="removePhoto">Photo hatayein</span>
+                </button>
+              </div>
+              <p class="hint" data-i18n="photoNote">
+                Photo is device par hi rahegi — share link mein nahi jayegi.
+              </p>
+            </div>
+            <button id="shuffleBtn" class="btn btn-ghost wide" type="button">
+              <span class="ic" aria-hidden="true">🔀</span><span data-i18n="shuffleBtn">Nai shayari</span>
+            </button>
+          </aside>
+
+          <div class="stage">
+            <div class="flip-scene">
+              <div id="flipInner" class="flip-inner">
+                <div class="card-face card-face-front">
+                  <span id="cardBadge" class="badge">🎂 जन्मदिन</span>
+                  <div id="cardPhotoWrap" class="card-photo hidden"><img id="cardPhoto" alt="" /></div>
+                  <h2 id="receiverDisplay" class="receiver-name" tabindex="-1">🎁 प्रिय दोस्त के लिए</h2>
+                  <div id="occasionBanner" class="occ-banner">जन्मदिन मुबारक</div>
+                  <p id="shayariText" class="shayari"></p>
+                  <div class="card-actions">
+                    <button id="celebrateBtn" class="btn btn-primary" type="button">
+                      <span class="ic" aria-hidden="true">🎆</span><span data-i18n="celebrateBtn">Celebrate!</span>
+                    </button>
+                    <button id="voiceBtn" class="btn btn-ghost" type="button">
+                      <span class="ic" aria-hidden="true">🔊</span><span data-i18n="voiceBtn">Wish sunayein</span>
+                    </button>
+                    <button id="flipBtn" class="btn btn-ghost" type="button" aria-pressed="false">
+                      <span class="ic" aria-hidden="true">🔄</span><span data-i18n="flipBtn">Card flip karein</span>
+                    </button>
+                  </div>
+                  <p class="sender-line">
+                    <span data-i18n="withLove">Pyar ke saath,</span> <strong id="senderDisplay">Abhishek</strong>
+                  </p>
+                </div>
+                <div class="card-face card-face-back">
+                  <h2 data-i18n="backTitle">💌 Khaas sandesh</h2>
+                  <p id="customMsgDisplay" class="custom-msg"></p>
+                  <img id="qrImg" class="qr-img qr-live-img" alt="QR" />
+                  <p class="qr-caption" data-i18n="qrCaption">QR scan karke yehi card kholein 📱</p>
+                  <div class="card-actions">
+                    <button id="flipBackBtn" class="btn btn-primary" type="button" aria-pressed="false">
+                      <span class="ic" aria-hidden="true">🔄</span><span data-i18n="flipBackBtn">Wapas front</span>
+                    </button>
+                    <button id="downloadQrBtn" class="btn btn-ghost" type="button">
+                      <span class="ic" aria-hidden="true">⬇️</span><span data-i18n="downloadQrBtn">QR download</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="stage-hint" data-i18n="flipHint">
+              Card par "Flip" dabayein — peeche QR aur aapka sandesh milega.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="share" class="shell section">
+        <h2 class="section-title" data-i18n="shareTitle">🔗 Share karein</h2>
+        <p class="section-sub" data-i18n="shareSub">
+          Har dost ke liye uske naam wala link banayein, ya ek status link sabke liye.
+        </p>
+        <div class="share-grid">
+          <article class="panel">
+            <h3 data-i18n="personalTitle">Naam wala personal link</h3>
+            <p class="panel-desc" data-i18n="personalDesc">
+              Friend ka naam likhein — uske naam ki khaas wish wala link banega aur copy ho jayega.
+            </p>
+            <div class="field">
+              <input
+                id="personalNameInput"
+                type="text"
+                maxlength="60"
+                autocomplete="off"
+                data-i18n-ph="personalPh"
+                placeholder="Jaise: Rahul, Priya, Mummy…"
+              />
+            </div>
+            <button id="genPersonalLinkBtn" class="btn btn-primary wide" type="button">
+              <span class="ic" aria-hidden="true">🔗</span><span data-i18n="genBtn">Personal link banayein</span>
+            </button>
+            <input id="personalLinkOut" class="link-out hidden" type="text" readonly />
+            <button id="waPersonalBtn" class="btn btn-wa wide hidden" type="button">
+              <span class="ic" aria-hidden="true">💬</span><span data-i18n="waPersonalBtn">WhatsApp par bhejein</span>
+            </button>
+          </article>
+          <article class="panel">
+            <h3 data-i18n="quickTitle">Turant share</h3>
+            <p class="panel-desc" data-i18n="quickDesc">
+              Abhi jo card dikh raha hai, wahi link share hoga — naam wali input se naam jud jayega.
+            </p>
+            <div class="stack-btns">
+              <button id="whatsappShareBtn" class="btn btn-wa wide" type="button">
+                <span class="ic" aria-hidden="true">💬</span><span data-i18n="waBtn">WhatsApp par share karein</span>
+              </button>
+              <button id="copyLinkBtn" class="btn btn-ghost wide" type="button">
+                <span class="ic" aria-hidden="true">🔗</span><span data-i18n="copyLinkBtn">Link copy karein</span>
+              </button>
+              <button id="statusTextBtn" class="btn btn-ghost wide" type="button">
+                <span class="ic" aria-hidden="true">📋</span><span data-i18n="statusCopyBtn">Status text copy karein</span>
+              </button>
+            </div>
+            <p class="hint" data-i18n="shareNote">
+              Clean chhota link jata hai — koi faltu data nahi. Purani links bhi chalti rahengi.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="shell footer">
+      <p data-i18n="footerNote">
+        Made with ❤️ — photo aur drafts sirf aapke device par rehte hain, kuch upload nahi hota.
+      </p>
+      <nav class="footer-links" aria-label="More tools">
+        <a href="./index.html" data-i18n="backHome">🏠 Home</a>
+        <a href="./new-year.html">✨ New Year 2027</a>
+        <a href="./celebration-studio/">🎉 Celebration Studio</a>
+        <a href="./wishlys-studio/">💌 Wishlys Letters</a>
+      </nav>
+    </footer>
+
+    <div id="surpriseOverlay" class="surprise-overlay hidden">
+      <div class="surprise-box">
+        <div id="surpriseGift" class="surprise-gift" aria-hidden="true">🎁</div>
+        <h2 id="surpriseHeading"></h2>
+        <p id="surpriseSub"></p>
+        <input
+          id="surpriseNameInput"
+          class="hidden"
+          type="text"
+          maxlength="60"
+          autocomplete="off"
+          data-i18n-ph="surpriseNamePh"
+          placeholder="Apna naam likhein…"
+        />
+        <button id="surpriseOpenBtn" class="btn btn-primary wide" type="button" data-i18n="surpriseTap">
+          🎁 Surprise kholein
+        </button>
+        <button id="surpriseGenericBtn" class="btn btn-ghost wide hidden" type="button" data-i18n="surpriseGeneric">
+          Bina naam ke surprise kholein 🙂
+        </button>
+        <p class="surprise-note" data-i18n="surpriseNote">Sirf aapke liye banaya gaya hai 💝</p>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="./vendor/qrcode-generator.js"></script>
+    <script src="./vendor/qrcode-generator-utf8.js"></script>
+    <script src="./occasion-studio.js"></script>
+  </body>
+</html>
