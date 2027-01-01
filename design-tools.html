@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Design & UI Toolkit — 16 Curated Resources</title>
+    <meta
+      name="description"
+      content="16 curated design reference sites and free React UI libraries — landing pages, motion, assets, maps, charts, forms and more. Search and filter in one place."
+    />
+    <meta name="theme-color" content="#090b14" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      }
+      body {
+        min-height: 100vh;
+        background: #090b14;
+        color: #f3f4f8;
+        padding: 28px 16px 60px;
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+      }
+      header {
+        text-align: center;
+        margin-bottom: 26px;
+      }
+      .home-link {
+        display: inline-block;
+        color: #94a3b8;
+        font-size: 13px;
+        text-decoration: none;
+        margin-bottom: 14px;
+      }
+      .home-link:hover {
+        color: #a5b4fc;
+        text-decoration: underline;
+      }
+      .pill-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(99, 102, 241, 0.16);
+        border: 1px solid rgba(129, 140, 248, 0.35);
+        color: #a5b4fc;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 38px);
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        margin-bottom: 8px;
+      }
+      .subtitle {
+        color: #9ca3af;
+        font-size: 15px;
+        max-width: 620px;
+        margin: 0 auto;
+        line-height: 1.5;
+      }
+      /* Prompt Banner */
+      .prompt-card {
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.16), rgba(16, 185, 129, 0.1));
+        border: 1px solid rgba(129, 140, 248, 0.3);
+        border-radius: 18px;
+        padding: 16px 18px;
+        margin-bottom: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .prompt-text {
+        font-size: 14px;
+        color: #e5e7eb;
+        line-height: 1.5;
+        flex: 1 1 300px;
+      }
+      .prompt-text strong {
+        color: #a5b4fc;
+        display: block;
+        margin-bottom: 4px;
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .copy-prompt-btn {
+        background: #6366f1;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .copy-prompt-btn:hover {
+        background: #4f46e5;
+      }
+      /* Search & Filter Bar */
+      .controls {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+      .search-input {
+        width: 100%;
+        padding: 13px 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: #121626;
+        color: #fff;
+        font-size: 15px;
+        outline: none;
+      }
+      .search-input:focus {
+        border-color: #818cf8;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .filter-btn {
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: #121626;
+        color: #cbd5e1;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.18s;
+      }
+      .filter-btn.active {
+        background: #6366f1;
+        border-color: #6366f1;
+        color: #ffffff;
+      }
+      .stats {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-bottom: 14px;
+      }
+      /* Grid */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 14px;
+      }
+      .card {
+        background: #121626;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 16px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        transition:
+          transform 0.2s,
+          border-color 0.2s;
+      }
+      .card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(129, 140, 248, 0.45);
+      }
+      .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .tag {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 9px;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .tag-design {
+        background: rgba(56, 189, 248, 0.15);
+        color: #7dd3fc;
+      }
+      .tag-ui {
+        background: rgba(52, 211, 153, 0.15);
+        color: #6ee7b7;
+      }
+      .subtag {
+        font-size: 11.5px;
+        color: #94a3b8;
+      }
+      .card h3 {
+        font-size: 18px;
+        color: #ffffff;
+        margin-bottom: 6px;
+      }
+      .card p {
+        font-size: 13.5px;
+        color: #cbd5e1;
+        line-height: 1.5;
+      }
+      .card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+      }
+      .stack-note {
+        font-size: 11.5px;
+        color: #94a3b8;
+      }
+      .open-link {
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        color: #a5b4fc;
+      }
+      .open-link:hover {
+        text-decoration: underline;
+      }
+      .empty {
+        text-align: center;
+        padding: 40px 20px;
+        color: #94a3b8;
+        grid-column: 1 / -1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="home-link" href="./index.html">← ToolKit Pro home</a><br />
+        <div class="pill-badge">16 Curated Resources</div>
+        <h1>Design References &amp; UI Libraries</h1>
+        <p class="subtitle">
+          Good design comes from good references. Apne projects ke liye landing pages, motion ideas,
+          assets aur React UI libraries ek jagah search karein.
+        </p>
+      </header>
+
+      <div class="prompt-card">
+        <div class="prompt-text">
+          <strong>AI Reference Prompt (Refer ≠ Copy)</strong>
+          “Build my landing page. Use the screenshot as a layout reference only. Keep my content.”
+        </div>
+        <button id="copyPromptBtn" class="copy-prompt-btn">📋 Copy AI Prompt</button>
+      </div>
+
+      <div class="controls">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search by name, use case (maps, charts, motion, icons, forms)..."
+          aria-label="Search resources"
+        />
+        <div class="filters" id="filterBar">
+          <button class="filter-btn active" data-filter="all">All (16)</button>
+          <button class="filter-btn" data-filter="design">Design Sites (8)</button>
+          <button class="filter-btn" data-filter="ui">UI Libraries (8)</button>
+          <button class="filter-btn" data-filter="Websites">Websites</button>
+          <button class="filter-btn" data-filter="Motion">Motion</button>
+          <button class="filter-btn" data-filter="Assets">Assets</button>
+        </div>
+      </div>
+
+      <div class="stats" id="statsText">Showing 16 resources</div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <script>
+      const RESOURCES = [
+        // 8 Design Reference Sites
+        {
+          name: 'landdding.com',
+          group: 'design',
+          category: 'Websites',
+          useCase: 'Landing Pages',
+          desc: 'Daily inspiration for landing pages from top designers.',
+          stack: 'HTML / CSS / React',
+          url: 'https://landdding.com',
+          cta: 'Visit Site →',
+        },
+        {
+          name: 'recent.design',
+          group: 'design',
+          category: 'Websites',
+          useCase: 'Curated Websites',
+          desc: 'Curated list of high-quality, current websites and modern layouts.',
+          stack: 'HTML / CSS / React',
+          url: 'https://recent.design',
+          cta: 'Visit Site →',
+        },
+        {
+          name: 'footer.design',
+          group: 'design',
+          category: 'Websites',
+          useCase: 'Footers Only',
+          desc: 'Dedicated inspiration gallery for clean, well-structured website footers.',
+          stack: 'HTML / CSS / React',
+          url: 'https://footer.design',
+          cta: 'Visit Site →',
+        },
+        {
+          name: '60fps.design',
+          group: 'design',
+          category: 'Motion',
+          useCase: 'Mobile UI Animations',
+          desc: 'Smooth mobile UI animations and micro-interactions you can study and replicate.',
+          stack: 'Mobile / Web UI',
+          url: 'https://60fps.design',
+          cta: 'Visit Site →',
+        },
+        {
+          name: 'motionin.design',
+          group: 'design',
+          category: 'Motion',
+          useCase: 'Motion + AI Prompts',
+          desc: 'Animated websites paired with copyable motion prompts for AI tools.',
+          stack: 'Web Motion / AI',
+          url: 'https://motionin.design',
+          cta: 'Visit Site →',
+        },
+        {
+          name: 'iconly.design',
+          group: 'design',
+          category: 'Assets',
+          useCase: 'App Icons',
+          desc: 'Curated collection of modern app icons for visual reference.',
+          stack: 'Design Assets',
+          url: 'https://iconly.design',
+          cta: 'Visit Site →',
+        },
+        {
+          name: 'fontinlogo.com',
+          group: 'design',
+          category: 'Assets',
+          useCase: 'Brand Typography',
+          desc: 'See what fonts major brands use in logos (check commercial licenses first).',
+          stack: 'Typography',
+          url: 'https://fontinlogo.com',
+          cta: 'Visit Site →',
+        },
+        {
+          name: 'backgrounds.supply',
+          group: 'design',
+          category: 'Assets',
+          useCase: 'Backgrounds',
+          desc: 'Ready-to-use visual backgrounds for hero sections, cards, and mockups.',
+          stack: 'HTML / CSS / React',
+          url: 'https://backgrounds.supply',
+          cta: 'Visit Site →',
+        },
+
+        // 8 Free UI Libraries
+        {
+          name: 'mapcn',
+          group: 'ui',
+          category: 'UI Library',
+          useCase: 'Maps',
+          desc: 'Live route, distance, and nearby points ready to drop into React apps.',
+          stack: 'React / Tailwind',
+          url: 'https://www.mapcn.dev/',
+          cta: 'Visit Site →',
+        },
+        {
+          name: 'Bklit UI',
+          group: 'ui',
+          category: 'UI Library',
+          useCase: 'Charts',
+          desc: 'Clean, readable charts that make metrics like pace, trends, and stats stand out.',
+          stack: 'React / Tailwind',
+          url: 'https://bklit.com/',
+          cta: 'Visit Site →',
+        },
+        {
+          name: 'Trophy UI',
+          group: 'ui',
+          category: 'UI Library',
+          useCase: 'Streaks & Badges',
+          desc: 'Gamification components like streaks, badges, and progress bars for retention.',
+          stack: 'React / API-backed',
+          url: 'https://ui.trophy.so/docs',
+          cta: 'Visit Site →',
+        },
+        {
+          name: 'ElevenLabs UI',
+          group: 'ui',
+          category: 'UI Library',
+          useCase: 'AI Voice',
+          desc: 'Voice UI components like glowing audio orbs for real-time AI voice apps.',
+          stack: 'React + Voice API',
+          url: 'https://ui.elevenlabs.io/docs',
+          cta: 'Visit Site →',
+        },
+        {
+          name: 'assistant-ui',
+          group: 'ui',
+          category: 'UI Library',
+          useCase: 'AI Chat',
+          desc: 'Full AI chat interface with message threads and interactive action cards.',
+          stack: 'React + LLM API',
+          url: 'https://www.assistant-ui.com/',
+          cta: 'Visit Site →',
+        },
+        {
+          name: 'Kibo UI',
+          group: 'ui',
+          category: 'UI Library',
+          useCase: 'Plans & Timelines',
+          desc: 'Visual timelines, roadmaps, and structured multi-week plan components.',
+          stack: 'React / shadcn',
+          url: 'https://www.kibo-ui.com/',
+          cta: 'Visit Site →',
+        },
+        {
+          name: 'coss ui',
+          group: 'ui',
+          category: 'UI Library',
+          useCase: 'Forms',
+          desc: 'Clean, minimal form inputs and layouts without messy custom styling.',
+          stack: 'React / Tailwind',
+          url: 'https://coss.com/ui',
+          cta: 'Visit Site →',
+        },
+        {
+          name: 'Fancy Components',
+          group: 'ui',
+          category: 'UI Library',
+          useCase: 'Playful Pages',
+          desc: 'Animated, interactive, colorful micro-interactions and page effects.',
+          stack: 'React / Motion',
+          url: 'https://www.fancycomponents.dev/',
+          cta: 'Visit Site →',
+        },
+      ];
+
+      const grid = document.getElementById('grid');
+      const searchInput = document.getElementById('searchInput');
+      const filterBar = document.getElementById('filterBar');
+      const statsText = document.getElementById('statsText');
+      const copyPromptBtn = document.getElementById('copyPromptBtn');
+
+      let activeFilter = 'all';
+
+      function render() {
+        const q = searchInput.value.trim().toLowerCase();
+        const filtered = RESOURCES.filter((item) => {
+          const matchesFilter =
+            activeFilter === 'all' || item.group === activeFilter || item.category === activeFilter;
+
+          const matchesQuery =
+            !q ||
+            item.name.toLowerCase().includes(q) ||
+            item.useCase.toLowerCase().includes(q) ||
+            item.desc.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q);
+
+          return matchesFilter && matchesQuery;
+        });
+
+        statsText.textContent = `Showing ${filtered.length} of ${RESOURCES.length} resources`;
+        grid.innerHTML = '';
+
+        if (!filtered.length) {
+          grid.innerHTML =
+            '<div class="empty">Koi matching tool nahi mila. Search keyword badal kar dekhein.</div>';
+          return;
+        }
+
+        filtered.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          const badgeClass = item.group === 'design' ? 'tag-design' : 'tag-ui';
+          const badgeLabel = item.group === 'design' ? item.category : 'UI Library';
+
+          card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="tag ${badgeClass}">${badgeLabel}</span>
+              <span class="subtag">${item.useCase}</span>
+            </div>
+            <h3>${item.name}</h3>
+            <p>${item.desc}</p>
+          </div>
+          <div class="card-footer">
+            <span class="stack-note">${item.stack}</span>
+            <a class="open-link" href="${item.url}" target="_blank" rel="noopener noreferrer">${item.cta}</a>
+          </div>
+        `;
+          grid.appendChild(card);
+        });
+      }
+
+      filterBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+
+      searchInput.addEventListener('input', render);
+
+      copyPromptBtn.addEventListener('click', async () => {
+        const prompt =
+          'Build my landing page. Use the screenshot as a layout reference only. Keep my content.';
+        try {
+          await navigator.clipboard.writeText(prompt);
+          copyPromptBtn.textContent = '✅ Prompt Copied!';
+          setTimeout(() => {
+            copyPromptBtn.textContent = '📋 Copy AI Prompt';
+          }, 2000);
+        } catch (e) {
+          // Clipboard blocked (insecure context): select-and-copy fallback.
+          const ta = document.createElement('textarea');
+          ta.value = prompt;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            if (document.execCommand('copy')) {
+              copyPromptBtn.textContent = '✅ Prompt Copied!';
+              setTimeout(() => {
+                copyPromptBtn.textContent = '📋 Copy AI Prompt';
+              }, 2000);
+            }
+          } catch (err) {}
+          ta.remove();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>

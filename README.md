@@ -8,6 +8,17 @@
 - **[File tools](https://abhishekagrahari307-max.github.io/Tools/file-tools.html)** — convert, resize, merge, shrink and PDF-to-Word, all inside the browser tab. Files are never uploaded; PDF libraries are vendored in `vendor/`, so nothing loads from a CDN.
 
 - **[ToolKit Quiz](https://abhishekagrahari307-max.github.io/Tools/quiz.html)** — six subjects, 120 curated questions plus unlimited auto-generated ones and a difficulty that follows your answers. Practice explains every question, the timed test gives 20 questions in 15 minutes, and your score history stays in the browser. No sign-up, no network calls.
+- **[Happy New Year 2027 surprise card](https://abhishekagrahari307-max.github.io/Tools/new-year.html)** — a personalised wish card with rotating shayari, fireworks and confetti. Open it with `?to=Name&from=Sender` to greet one person, share your own `?from=YourName` link on WhatsApp, or use `?admin=1` to bulk-generate a `?to=` link per friend. The WhatsApp preview image is `new-year-preview.jpg` (1200×630) in the repo root, referenced by the page's Open Graph tags.
+- **[Design & UI Toolkit](https://abhishekagrahari307-max.github.io/Tools/design-tools.html)** — 16 curated resources in one searchable, filterable page: 8 design-reference sites (landing pages, footers, motion, icons, typography, backgrounds) and 8 free React UI libraries (maps, charts, streaks, AI voice/chat, forms, playful components), plus a copyable “reference, don't copy” prompt for AI tools.
+
+## New Year wish card & design toolkit
+
+`new-year.html` and `design-tools.html` are single-file pages in the repo root (inline CSS/JS, no CDN, no build step):
+
+- **New Year 2027 card** (`new-year.html` + `new-year-preview.jpg`): `?to=Name` (or `?name=Name`) opens the wish addressed to that person, `?from=Sender` sets who it is from, and neither shows an entry screen asking the visitor for their name first. The card rotates through six shayari, plays a chime on the reveal button, and runs a canvas fireworks/confetti engine behind the card (ambient fireworks stop under `prefers-reduced-motion`). “WhatsApp par Share Karein” shares a `?from=` link in the visitor's own name, and `?admin=1` opens the bulk generator, which turns a pasted name list into one personalised WhatsApp-ready link per friend. The visitor's name is remembered in `localStorage` only.
+- **Design & UI Toolkit** (`design-tools.html`): the 16 resources are a static array rendered and filtered (all / design sites / UI libraries / Websites / Motion / Assets) and searched entirely in the browser. Outbound links go straight to each resource's own site/docs.
+
+`node --test tests/new-pages.test.mjs` checks that both pages are single standalone documents, every element id their scripts look up exists, the New Year page's `?to=`/`?from=`/`?admin=1` handling and its 1200×630 preview image ship, the toolkit really lists 16 resources with real outbound URLs (no search-engine placeholders), and the homepage links both pages.
 
 ## Quiz
 
