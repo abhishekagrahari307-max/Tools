@@ -171,7 +171,7 @@ test('Version 2.0 features are wired: countdown, voice, music, QR, PNG, print, w
   assert.match(newYearJs, /webkitAudioContext/);
 
   // QR code from the vendored library, with its licence shipped.
-  assert.match(newYearJs, /qrcode\(0, 'M'\)/);
+  assert.match(newYearJs, /qrcode\(0, level\)/);
   assert.match(newYearJs, /isDark\(/);
   assert.ok(statSync(new URL('vendor/qrcode-generator.js', root)).size > 10 * 1024);
   assert.ok(existsSync(new URL('vendor/qrcode-generator-LICENSE.md', root)), 'QR licence must ship');
@@ -208,7 +208,7 @@ test('Version 2.0 PWA: manifest, icons and a page-only service worker ship', () 
   ['new-year.html', 'new-year.css', 'new-year.js', 'vendor/qrcode-generator.js'].forEach((file) =>
     assert.ok(sw.includes(file), 'service worker should cache ' + file),
   );
-  assert.match(sw, /toolkit-new-year-v9/);
+  assert.match(sw, /toolkit-new-year-v10/);
   assert.match(newYearJs, /serviceWorker.*register\('\.\/new-year-sw\.js'\)/s);
 });
 
@@ -352,7 +352,7 @@ test('surprise opening + WhatsApp status maker are wired', () => {
 
 test('status links open a name-your-own surprise for every viewer', () => {
   assert.match(newYearHtml, /id="surpriseNameInput"/);
-  assert.match(newYearJs, /&status=1/, 'status caption link carries status mode');
+  assert.match(newYearJs, /\{ status: '1' \}/, 'status caption link carries status mode');
   assert.match(newYearJs, /surpriseStatusMode/, 'viewer-name branch exists');
   assert.match(newYearJs, /surpriseNameInput\.value/, 'typed name drives the greeting');
   assert.equal((newYearJs.match(/surpriseTitleStatus:/g) || []).length, 2, 'status strings in both dictionaries');
@@ -409,4 +409,13 @@ test('the homepage links both pages', () => {
   const anchors = [...home.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map((m) => m[1]);
   assert.ok(anchors.includes('./new-year.html'), 'homepage should link new-year.html');
   assert.ok(anchors.includes('./design-tools.html'), 'homepage should link design-tools.html');
+});
+
+test('clean short share links: default sender omitted, photo never propagated, message URL-fitted', () => {
+  assert.match(newYearJs, /if \(sender && sender !== CONFIG\.defaultSender\) q\.set\('from', sender\)/, 'default sender stays out of the link');
+  assert.doesNotMatch(newYearJs, /q\.set\('photo', state\.photoExternal\)/, 'photo never travels in the share link');
+  assert.match(newYearJs, /function fitMessageForUrl/, 'long messages are trimmed to a URL-safe length');
+  assert.match(newYearJs, /q\.set\('msg', fitMessageForUrl\(state\.customMessage\)\)/, 'msg param uses the fitted message');
+  assert.match(newYearJs, /buildShareUrl\(\{ status: '1' \}\)/, 'status link is built cleanly, no dangling & append');
+  assert.match(newYearJs, /qrcode\(0, level\)/, 'QR generation falls back to a lower error-correction level');
 });

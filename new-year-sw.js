@@ -6,7 +6,7 @@
  * updates appear immediately when online) and lets every other request —
  * including all other ToolKit Pro pages — go straight to the network.
  */
-const CACHE = 'toolkit-new-year-v9';
+const CACHE = 'toolkit-new-year-v10';
 const ASSETS = [
   './new-year.html',
   './new-year.css',
