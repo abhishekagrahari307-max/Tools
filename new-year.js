@@ -1,4 +1,6 @@
-// Happy New Year 2027 — Version 2.0
+// Happy New Year 2027 — Version 3.0 (Ultra Premium)
+// Cinematic hero, interactive card studio, shayari collection,
+// celebration effects, card gallery, festival modes, PWA.
 // All state is local to the browser: personalisation comes from the URL
 // (?to= ?from= ?theme= ?lang= ?msg= ?photo=), templates are built in, and
 // the only statistics kept are privacy-friendly counters in localStorage
@@ -27,22 +29,82 @@ const THEMES = {
   honey: { label: 'Honey Light', swatch: ['#f59e0b', '#ea580c'], canvas: { bg1: '#fef3c7', bg2: '#fffbeb', accent: '#b45309', accent2: '#ea580c', text: '#3f2d04', muted: '#725c22' } },
 };
 
+// Card studio: font choices use local system stacks only (no webfonts, so
+// the page stays offline-friendly). `stack` is also used for the PNG poster.
+const FONTS = {
+  modern: { label: 'Modern Sans', stack: "'Segoe UI', system-ui, sans-serif" },
+  elegant: { label: 'Elegant Serif', stack: "Georgia, 'Times New Roman', serif" },
+  display: { label: 'Bold Display', stack: "Impact, 'Arial Black', sans-serif" },
+  hand: { label: 'Handwritten', stack: "'Brush Script MT', 'Segoe Script', cursive" },
+};
+const CARD_BGS = ['classic', 'glow', 'stars', 'frame'];
+const TEXT_ALIGNS = ['left', 'center', 'right'];
+
+// Festival modes reuse the same card engine: applying one swaps the
+// greeting title/banner/message and a matching theme. ?festival=diwali etc.
+const FESTIVALS = {
+  diwali: {
+    emoji: '🪔', theme: 'sunset',
+    name: { hi: 'दीवाली', en: 'Diwali' },
+    title: { hi: 'Happy Diwali', en: 'Happy Diwali' },
+    banner: { hi: 'शुभ दीपावली', en: 'Happy Diwali' },
+    msg: {
+      hi: '🪔 Diyon ki roshni se aapka jeevan jagmagaye,\nphal-phool aur mithaas se har din meetha ho jaye.\nShubh Deepavali!',
+      en: '🪔 May your life sparkle with the light of a thousand diyas,\nand every day be sweet with laughter and love.\nHappy Diwali!',
+    },
+  },
+  eid: {
+    emoji: '🌙', theme: 'emerald',
+    name: { hi: 'ईद', en: 'Eid' },
+    title: { hi: 'Eid Mubarak', en: 'Eid Mubarak' },
+    banner: { hi: 'ईद मुबारक', en: 'Eid Mubarak' },
+    msg: {
+      hi: '🌙 Allah ki rehmat aap par barkat ban kar barse,\ndil ko sukoon aur ghar ko khushiyan milein.\nEid Mubarak!',
+      en: '🌙 May Allah’s blessings shower upon you,\nbringing peace to your heart and joy to your home.\nEid Mubarak!',
+    },
+  },
+  christmas: {
+    emoji: '🎄', theme: 'crimson',
+    name: { hi: 'Christmas', en: 'Christmas' },
+    title: { hi: 'Merry Christmas', en: 'Merry Christmas' },
+    banner: { hi: 'Merry Christmas', en: 'Merry Christmas' },
+    msg: {
+      hi: '🎄 Is Christmas par aapke ghar mein pyaar, sukoon\naur garam khushiyan aayein.\nMerry Christmas!',
+      en: '🎄 Wishing you a Christmas filled with love, peace\nand warm moments with those you hold dear.\nMerry Christmas!',
+    },
+  },
+  holi: {
+    emoji: '🎨', theme: 'candy',
+    name: { hi: 'होली', en: 'Holi' },
+    title: { hi: 'Happy Holi', en: 'Happy Holi' },
+    banner: { hi: 'होली मुबारक', en: 'Happy Holi' },
+    msg: {
+      hi: '🎨 Rangon ki tarah aapki zindagi bhi hamesha\nrangin aur khushiyon bhari rahe.\nHoli Mubarak!',
+      en: '🎨 May your life be as colourful and joyful\nas the hues of Holi itself.\nHappy Holi!',
+    },
+  },
+};
+
 const SHAYARIS_HI = [
-  'Naya saal aaye banke ujala,<br/>Khul jaye aapki kismat ka taala,<br/>Hamesha aap par rahe upar wale ki meharbani,<br/>Khushiyon se bhar jaye aapki har kahani! 🎆',
-  'Beet gaya jo saal bhool jayein,<br/>Is naye saal ko gale lagayein,<br/>Karte hain dua hum rab se sar jhuka ke,<br/>Is saal aapke saare sapne poore ho jayein! ✨',
-  'Har subah laye nayi ummeed,<br/>Har shaam laye sukoon aur khushi,<br/>2027 aapki zindagi mein itni kamyabi laye,<br/>Ki har din lage ek naye tyohar jaisa! 🌟',
-  'Gul ne gulshan se gulfaam bheja hai,<br/>Sitaron ne aasman se salaam bheja hai,<br/>Mubarak ho aapko yeh Naya Saal,<br/>Humne advance mein yeh paigaam bheja hai! 🎊',
-  'Naye rang hon, nayi umangein hon,<br/>Aankhon mein ullas naya,<br/>Nayi gagan ko chhoone ka man mein,<br/>Ho vishwas naya — Happy New Year! 🚀',
-  'Khushiyon ki bahaar aaye,<br/>Jeevan mein naya nikhaar aaye,<br/>Har kadam par mile aapko safalta,<br/>Aisa suhana aapka yeh Naya Saal aaye! 🎇',
+  { cat: 'general', text: 'Naya saal aaye banke ujala,<br/>Khul jaye aapki kismat ka taala,<br/>Hamesha aap par rahe upar wale ki meharbani,<br/>Khushiyon se bhar jaye aapki har kahani! 🎆' },
+  { cat: 'family', text: 'Beet gaya jo saal bhool jayein,<br/>Is naye saal ko gale lagayein,<br/>Karte hain dua hum rab se sar jhuka ke,<br/>Is saal aapke saare sapne poore ho jayein! ✨' },
+  { cat: 'motivational', text: 'Har subah laye nayi ummeed,<br/>Har shaam laye sukoon aur khushi,<br/>2027 aapki zindagi mein itni kamyabi laye,<br/>Ki har din lage ek naye tyohar jaisa! 🌟' },
+  { cat: 'friendship', text: 'Gul ne gulshan se gulfaam bheja hai,<br/>Sitaron ne aasman se salaam bheja hai,<br/>Mubarak ho aapko yeh Naya Saal,<br/>Humne advance mein yeh paigaam bheja hai! 🎊' },
+  { cat: 'motivational', text: 'Naye rang hon, nayi umangein hon,<br/>Aankhon mein ullas naya,<br/>Nayi gagan ko chhoone ka man mein,<br/>Ho vishwas naya — Happy New Year! 🚀' },
+  { cat: 'general', text: 'Khushiyon ki bahaar aaye,<br/>Jeevan mein naya nikhaar aaye,<br/>Har kadam par mile aapko safalta,<br/>Aisa suhana aapka yeh Naya Saal aaye! 🎇' },
+  { cat: 'friendship', text: 'Dosti ka rishta sabse pyara hota hai,<br/>Har mushkil mein dost hi sahara hota hai,<br/>Naya saal mubarak ho mere yaar,<br/>Teri hasi hi mera tyohar hota hai! 🤝' },
+  { cat: 'family', text: 'Maa-papa ke aashirwad se shuru ho har subah,<br/>Parivar ke saath banti hai har khushi ki wajah,<br/>Is naye saal mein sabse pehli yahi dua,<br/>Ghar mein hamesha rahe sukh-shanti sada! 🏡' },
 ];
 
 const SHAYARIS_EN = [
-  'May the new year bring you<br/>fresh hopes and bright tomorrows,<br/>warm laughter, gentle victories,<br/>and love in all its many colours! 🎆',
-  'Old year, thank you for the lessons;<br/>new year, welcome with open arms.<br/>May every dream you carry quietly<br/>find its way into the light. ✨',
-  'May each morning of 2027 arrive<br/>with a reason to smile,<br/>and each evening settle softly<br/>with peace and gratitude. 🌟',
-  'Stars are sending greetings,<br/>the sky is dressed in gold tonight —<br/>happy new year to you and yours,<br/>may your days ahead be bright! 🎊',
-  'New colours, new courage,<br/>new strength to reach the sky —<br/>believe a little bolder this year,<br/>and watch your dreams fly high. 🚀',
-  'May happiness bloom in every corner,<br/>may success meet you at every door;<br/>here is to a year that loves you back<br/>a little more, and more, and more! 🎇',
+  { cat: 'general', text: 'May the new year bring you<br/>fresh hopes and bright tomorrows,<br/>warm laughter, gentle victories,<br/>and love in all its many colours! 🎆' },
+  { cat: 'motivational', text: 'Old year, thank you for the lessons;<br/>new year, welcome with open arms.<br/>May every dream you carry quietly<br/>find its way into the light. ✨' },
+  { cat: 'family', text: 'May each morning of 2027 arrive<br/>with a reason to smile,<br/>and each evening settle softly<br/>with peace and gratitude. 🌟' },
+  { cat: 'general', text: 'Stars are sending greetings,<br/>the sky is dressed in gold tonight —<br/>happy new year to you and yours,<br/>may your days ahead be bright! 🎊' },
+  { cat: 'motivational', text: 'New colours, new courage,<br/>new strength to reach the sky —<br/>believe a little bolder this year,<br/>and watch your dreams fly high. 🚀' },
+  { cat: 'general', text: 'May happiness bloom in every corner,<br/>may success meet you at every door;<br/>here is to a year that loves you back<br/>a little more, and more, and more! 🎇' },
+  { cat: 'friendship', text: 'Friends like you are stars so bright,<br/>they light the darkest night.<br/>May our bond grow stronger each new year,<br/>with laughter, love and cheer. 🤝' },
+  { cat: 'family', text: 'Blessings from elders, warmth at home,<br/>laughter shared with those we love;<br/>may this new year keep our family close,<br/>under one blessed roof above. 🏡' },
 ];
 
 // Local, template-based wish generator (no AI backend needed on GitHub
@@ -150,6 +212,61 @@ const I18N = {
     cdLabel: '{year} aane mein baaki hai',
     cdLive: '🎉 {year} aa gaya hai — Happy New Year!',
     statsText: '📊 Is device par: {reveals} greetings khuli • {shares} shares • {bulk} bulk links banaye',
+    heroCreate: '✨ Apni Wish Banayein',
+    heroCelebrate: '🎆 Celebrate Karein',
+    heroExplore: '🎴 Cards Explore Karein',
+    heroShare: '💝 Khushi Share Karein',
+    scrollDown: 'Neeche scroll karein',
+    navStudio: 'Studio',
+    navShayari: 'शायरी',
+    navEffects: 'Effects',
+    navGallery: 'Gallery',
+    navFestivals: 'Festivals',
+    navBulk: 'Bulk Links',
+    fontLabel: 'Card Font',
+    alignLabel: 'Text Alignment',
+    bgLabel: 'Card Background',
+    shayariCollectionTitle: '📖 Shayari Collection',
+    shayariCollectionSub: 'Apni pasand ki shayari chunein — card par turant lag jayegi.',
+    useShayari: '✨ Ye Shayari Lagayein',
+    catAll: 'Sab',
+    catGeneral: 'General',
+    catFriendship: 'Dosti',
+    catFamily: 'Parivar',
+    catMotivational: 'Motivational',
+    effectsTitle: '🎆 Celebration Effects Studio',
+    effectsSub: 'Fireworks, confetti aur particles ko apne control mein rakhein.',
+    fxIntensityLabel: 'Fireworks Intensity',
+    fxFireworks: '🎇 Fireworks Volley',
+    fxConfetti: '🎊 Confetti Burst',
+    particlesLabel: '✨ Gold Particles',
+    soundLabel: '🔔 Sound Effects',
+    fsEnter: '🖥️ Fullscreen Celebration',
+    fsExit: '↩️ Fullscreen Band Karein',
+    galleryTitle: '🎴 Premium Card Gallery',
+    gallerySub: 'Kisi bhi design par tap karein — theme card par turant apply ho jayega.',
+    galleryApply: 'Tap karke apply karein',
+    galleryPrev: 'Pichhle designs',
+    galleryNext: 'Aghle designs',
+    photoMakerTitle: '📷 Photo Greeting Maker',
+    photoMakerSub: 'Apni photo card par lagayein — photo is device par hi rehti hai, kuch upload nahi hota.',
+    qrSectionSub: 'Is QR ko scan karke koi bhi seedha aapki greeting khol sakta hai.',
+    shareCenterTitle: '🎁 Download & Share Center',
+    shareCenterSub: 'Ek hi jagah se saare actions — har button asal kaam karta hai.',
+    actWhatsapp: 'WhatsApp Share',
+    actCopy: 'Link Copy',
+    actPng: 'PNG Download',
+    actPrint: 'Print / PDF',
+    actQr: 'QR Download',
+    actFlip: 'Card Flip',
+    resetBtn: '🔄 Reset Settings',
+    resetDone: 'Settings reset ho gayi!',
+    copied: '✅ Copy ho gaya!',
+    generating: '⏳ Ban raha hai…',
+    festivalTitle: '🏮 Festival Collection',
+    festivalSub: 'Diwali, Eid, Christmas, Holi — card ko usi rang mein badal dein.',
+    festivalReset: '🎆 New Year Mode Par Wapas',
+    festivalOn: '{name} mode on hai!',
   },
   en: {
     heroPill: '✨ HAPPY NEW YEAR 2027 SPECIAL ✨',
@@ -214,6 +331,61 @@ const I18N = {
     cdLabel: 'Counting down to {year}',
     cdLive: '🎉 {year} is here — Happy New Year!',
     statsText: '📊 On this device: {reveals} greetings opened • {shares} shares • {bulk} bulk links made',
+    heroCreate: '✨ Create Your Wish',
+    heroCelebrate: '🎆 Celebrate',
+    heroExplore: '🎴 Explore Cards',
+    heroShare: '💝 Share Happiness',
+    scrollDown: 'Scroll down',
+    navStudio: 'Studio',
+    navShayari: 'Shayari',
+    navEffects: 'Effects',
+    navGallery: 'Gallery',
+    navFestivals: 'Festivals',
+    navBulk: 'Bulk Links',
+    fontLabel: 'Card Font',
+    alignLabel: 'Text Alignment',
+    bgLabel: 'Card Background',
+    shayariCollectionTitle: '📖 Shayari Collection',
+    shayariCollectionSub: 'Pick the shayari you love — it appears on the card instantly.',
+    useShayari: '✨ Use This Shayari',
+    catAll: 'All',
+    catGeneral: 'General',
+    catFriendship: 'Friendship',
+    catFamily: 'Family',
+    catMotivational: 'Motivational',
+    effectsTitle: '🎆 Celebration Effects Studio',
+    effectsSub: 'Keep fireworks, confetti and particles under your control.',
+    fxIntensityLabel: 'Fireworks Intensity',
+    fxFireworks: '🎇 Fireworks Volley',
+    fxConfetti: '🎊 Confetti Burst',
+    particlesLabel: '✨ Gold Particles',
+    soundLabel: '🔔 Sound Effects',
+    fsEnter: '🖥️ Fullscreen Celebration',
+    fsExit: '↩️ Exit Fullscreen',
+    galleryTitle: '🎴 Premium Card Gallery',
+    gallerySub: 'Tap any design — its theme applies to your card instantly.',
+    galleryApply: 'Tap to apply',
+    galleryPrev: 'Previous designs',
+    galleryNext: 'More designs',
+    photoMakerTitle: '📷 Photo Greeting Maker',
+    photoMakerSub: 'Add your photo to the card — the photo stays on this device, nothing is uploaded.',
+    qrSectionSub: 'Anyone can scan this QR to open your greeting directly.',
+    shareCenterTitle: '🎁 Download & Share Center',
+    shareCenterSub: 'Every action in one place — each button does real work.',
+    actWhatsapp: 'WhatsApp Share',
+    actCopy: 'Copy Link',
+    actPng: 'PNG Download',
+    actPrint: 'Print / PDF',
+    actQr: 'QR Download',
+    actFlip: 'Flip Card',
+    resetBtn: '🔄 Reset Settings',
+    resetDone: 'Settings have been reset!',
+    copied: '✅ Copied!',
+    generating: '⏳ Creating…',
+    festivalTitle: '🏮 Festival Collection',
+    festivalSub: 'Diwali, Eid, Christmas, Holi — recolour the card for the occasion.',
+    festivalReset: '🎆 Back to New Year Mode',
+    festivalOn: '{name} mode is on!',
   },
 };
 const I18N_PLACEHOLDERS = {
@@ -248,16 +420,39 @@ function validatePhotoUrl(raw) {
   }
 }
 const urlPhoto = validatePhotoUrl(params.get('photo') || '');
+const urlFont = FONTS[params.get('font')] ? params.get('font') : null;
+const urlAlign = TEXT_ALIGNS.includes(params.get('align')) ? params.get('align') : null;
+const urlCardBg = CARD_BGS.includes(params.get('bg')) ? params.get('bg') : null;
+const urlFestival = FESTIVALS[params.get('festival')] ? params.get('festival') : null;
 
 // ====== STATE ======
 const storedTheme = (() => { try { return localStorage.getItem('ny_theme'); } catch (e) { return null; } })();
 const storedLang = (() => { try { return localStorage.getItem('ny_lang'); } catch (e) { return null; } })();
+const storedPref = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+const storedFont = storedPref('ny_font');
+const storedAlign = storedPref('ny_align');
+const storedCardBg = storedPref('ny_bg');
+const storedFx = parseInt(storedPref('ny_fx') || '', 10);
 const state = {
   theme: urlTheme || (THEMES[storedTheme] ? storedTheme : 'midnight'),
   lang: urlLang || (storedLang === 'en' ? 'en' : 'hi'),
   customMessage: urlMessage,
   photoExternal: urlPhoto,
   photoDataUrl: '',
+  font: urlFont || (FONTS[storedFont] ? storedFont : 'modern'),
+  align: urlAlign || (TEXT_ALIGNS.includes(storedAlign) ? storedAlign : 'center'),
+  cardBg: urlCardBg || (CARD_BGS.includes(storedCardBg) ? storedCardBg : 'classic'),
+  festival: null,
+  themeBeforeFestival: null,
+  festivalTheme: null,
+  fxIntensity: Number.isFinite(storedFx) ? Math.min(100, Math.max(0, storedFx)) : 60,
+  soundOn: storedPref('ny_sound') === '1',
+  particlesOn: storedPref('ny_particles') === '0'
+    ? false
+    : storedPref('ny_particles') === '1'
+      ? true
+      : !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  shayariCat: 'all',
   receiverName: '',
   hasRevealed: false,
   lastWishIdx: -1,
@@ -345,6 +540,35 @@ const printReceiver = $('printReceiver');
 const printShayari = $('printShayari');
 const printMsg = $('printMsg');
 const printSender = $('printSender');
+const printYear = $('printYear');
+const cardBadge = $('cardBadge');
+const yearDisplay = $('yearDisplay');
+const photoFrame = $('photoFrame');
+const photoThumbSection = $('photoThumbSection');
+const fontSelect = $('fontSelect');
+const alignSelect = $('alignSelect');
+const bgSelect = $('bgSelect');
+const navIndicator = $('navIndicator');
+const heroCreateBtn = $('heroCreateBtn');
+const heroCelebrateBtn = $('heroCelebrateBtn');
+const heroExploreBtn = $('heroExploreBtn');
+const heroShareBtn = $('heroShareBtn');
+const scrollDownBtn = $('scrollDownBtn');
+const shayariGrid = $('shayariGrid');
+const shayariFilters = $('shayariFilters');
+const fxIntensity = $('fxIntensity');
+const fxIntensityVal = $('fxIntensityVal');
+const fxFireworksBtn = $('fxFireworksBtn');
+const fxConfettiBtn = $('fxConfettiBtn');
+const particlesToggleBtn = $('particlesToggleBtn');
+const soundToggleBtn = $('soundToggleBtn');
+const fullscreenBtn = $('fullscreenBtn');
+const galleryTrack = $('galleryTrack');
+const galleryPrevBtn = $('galleryPrev');
+const galleryNextBtn = $('galleryNext');
+const photoPickBtn2 = $('photoPickBtn2');
+const festivalGrid = $('festivalGrid');
+const festivalResetBtn = $('festivalResetBtn');
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(pointer: fine)').matches;
@@ -437,6 +661,27 @@ function playCelebrationChime() {
   } catch (e) {}
 }
 
+function playUiSound() {
+  if (!state.soundOn) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const actx = new AudioCtx();
+    const osc = actx.createOscillator();
+    const gain = actx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+    const now = actx.currentTime;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    osc.connect(gain);
+    gain.connect(actx.destination);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  } catch (e) {}
+}
+
 function showCard(cardToShow) {
   [entryCard, wishCard, bulkCard].forEach((c) => c.classList.add('hidden'));
   cardToShow.classList.remove('hidden');
@@ -451,10 +696,13 @@ function shayariPlainText(html) {
   div.innerHTML = html;
   return div.textContent;
 }
+function currentShayariText() {
+  return getShayaris()[currentShayariIdx].text;
+}
 function renderShayari(resetAnim = true) {
   const list = getShayaris();
   currentShayariIdx = ((currentShayariIdx % list.length) + list.length) % list.length;
-  shayariText.innerHTML = list[currentShayariIdx];
+  shayariText.innerHTML = list[currentShayariIdx].text;
   if (resetAnim) {
     shayariText.style.animation = 'none';
     void shayariText.offsetWidth;
@@ -473,10 +721,18 @@ function applyLang(lang, save = true) {
   currentShayariIdx = Math.floor(Math.random() * getShayaris().length);
   renderShayari();
   renderReceiver(state.receiverName || t('dearFriend'), false);
+  if (state.festival && FESTIVALS[state.festival]) {
+    state.customMessage = FESTIVALS[state.festival].msg[state.lang];
+    customMsgInput.value = state.customMessage;
+  }
+  updateCardTexts();
   updateCustomMsgDisplay();
   updateCharCount();
   tickCountdown();
   renderStats();
+  renderShayariCollection();
+  renderGallery();
+  renderFestivals();
   renderQR();
 }
 
@@ -509,10 +765,81 @@ function applyTheme(key, save = true) {
   const strong = document.createElement('strong');
   strong.textContent = THEMES[key].label;
   themeName.appendChild(strong);
+  renderGallery();
+  renderQR();
+}
+
+// ====== CARD STUDIO: FONT / ALIGNMENT / BACKGROUND / FESTIVAL ======
+function applyFont(key, save = true) {
+  if (!FONTS[key]) key = 'modern';
+  state.font = key;
+  wishCard.dataset.font = key;
+  fontSelect.value = key;
+  if (save) {
+    try { localStorage.setItem('ny_font', key); } catch (e) {}
+  }
+  renderQR();
+}
+function applyAlign(key, save = true) {
+  if (!TEXT_ALIGNS.includes(key)) key = 'center';
+  state.align = key;
+  wishCard.dataset.align = key;
+  alignSelect.value = key;
+  if (save) {
+    try { localStorage.setItem('ny_align', key); } catch (e) {}
+  }
+  renderQR();
+}
+function applyCardBg(key, save = true) {
+  if (!CARD_BGS.includes(key)) key = 'classic';
+  state.cardBg = key;
+  wishCard.dataset.cardBg = key;
+  bgSelect.value = key;
+  if (save) {
+    try { localStorage.setItem('ny_bg', key); } catch (e) {}
+  }
+  renderQR();
+}
+function applyFestival(key, opts = {}) {
+  const fromInit = !!opts.fromInit;
+  if (key && !FESTIVALS[key]) key = null;
+  const wasFestival = state.festival;
+  state.festival = key;
+  festivalResetBtn.classList.toggle('hidden', !key);
+  if (key) {
+    const f = FESTIVALS[key];
+    state.customMessage = f.msg[state.lang];
+    customMsgInput.value = state.customMessage;
+    updateCharCount();
+    // An explicit ?theme= beats the festival's suggested theme on load.
+    if (!fromInit || !urlTheme) {
+      if (!wasFestival) state.themeBeforeFestival = state.theme;
+      state.festivalTheme = f.theme;
+      applyTheme(f.theme, !fromInit);
+    } else {
+      state.festivalTheme = null;
+    }
+    if (!fromInit) {
+      playUiSound();
+      showToast(fill(t('festivalOn'), { name: f.name[state.lang] }));
+    }
+  } else {
+    // Back to New Year mode: restore the visitor's own theme, unless they
+    // deliberately picked a different one while the festival was active.
+    if (state.themeBeforeFestival && state.theme === state.festivalTheme) {
+      applyTheme(state.themeBeforeFestival);
+    }
+    state.themeBeforeFestival = null;
+    state.festivalTheme = null;
+  }
+  updateCardTexts();
+  renderReceiver(state.receiverName || t('dearFriend'), false);
+  updateCustomMsgDisplay();
   renderQR();
 }
 
 // ====== COUNTDOWN ======
+let lastCountSec = -1;
 function tickCountdown() {
   const now = new Date();
   const jan1ThisYear = new Date(now.getFullYear(), 0, 1);
@@ -546,15 +873,36 @@ function tickCountdown() {
   cdH.textContent = pad(hours);
   cdM.textContent = pad(mins);
   cdS.textContent = pad(secs);
+  if (secs !== lastCountSec) {
+    lastCountSec = secs;
+    cdS.classList.remove('tick');
+    void cdS.offsetWidth;
+    cdS.classList.add('tick');
+  }
 }
 setInterval(tickCountdown, 1000);
 
 // ====== RECEIVER / MESSAGE ======
+function getCardTexts() {
+  if (state.festival && FESTIVALS[state.festival]) {
+    const f = FESTIVALS[state.festival];
+    return { title: f.title[state.lang], banner: f.banner[state.lang], emoji: f.emoji };
+  }
+  return { title: t('greetingPrefix'), banner: CONFIG.year, emoji: '✨' };
+}
+function updateCardTexts() {
+  const c = getCardTexts();
+  cardBadge.textContent = state.festival
+    ? `${c.emoji} ${c.banner.toUpperCase()}`
+    : '✨ HAPPY NEW YEAR ✨';
+  yearDisplay.textContent = c.banner;
+  yearDisplay.classList.toggle('banner-festival', !!state.festival);
+}
 function renderReceiver(name, animate = true) {
   const cleanName = name && name.trim() ? name.trim() : t('dearFriend');
   state.receiverName = cleanName;
   receiverDisplay.textContent = '';
-  receiverDisplay.appendChild(document.createTextNode(`${t('greetingPrefix')}, `));
+  receiverDisplay.appendChild(document.createTextNode(`${getCardTexts().title}, `));
   const nameSpan = document.createElement('span');
   nameSpan.className = 'name-anim';
   [...cleanName].forEach((ch, i) => {
@@ -594,6 +942,7 @@ function generateWish() {
   updateCustomMsgDisplay();
   renderQR();
   showToast(state.lang === 'hi' ? '✨ Nayi wish taiyaar hai!' : '✨ Your new wish is ready!');
+  playUiSound();
 }
 
 // ====== PHOTO ======
@@ -604,17 +953,22 @@ function updatePhotoUI() {
   const src = currentPhotoSrc();
   if (src) {
     cardPhoto.src = src;
-    cardPhoto.classList.remove('hidden');
+    photoFrame.classList.remove('hidden');
+    photoThumbSection.src = src;
+    photoThumbSection.classList.remove('hidden');
   } else {
-    cardPhoto.classList.add('hidden');
+    photoFrame.classList.add('hidden');
     cardPhoto.removeAttribute('src');
+    photoThumbSection.classList.add('hidden');
+    photoThumbSection.removeAttribute('src');
   }
-  removePhotoBtn.classList.toggle('hidden', !src);
+  document.querySelectorAll('.remove-photo-btn').forEach((b) => b.classList.toggle('hidden', !src));
   localPhotoNote.classList.toggle('hidden', !state.photoDataUrl);
 }
 cardPhoto.addEventListener('error', () => {
-  cardPhoto.classList.add('hidden');
-  removePhotoBtn.classList.add('hidden');
+  photoFrame.classList.add('hidden');
+  photoThumbSection.classList.add('hidden');
+  document.querySelectorAll('.remove-photo-btn').forEach((b) => b.classList.add('hidden'));
 });
 photoInput.addEventListener('change', () => {
   const file = photoInput.files && photoInput.files[0];
@@ -638,13 +992,17 @@ photoInput.addEventListener('change', () => {
   };
   reader.readAsDataURL(file);
 });
-removePhotoBtn.addEventListener('click', () => {
+function clearPhoto() {
   state.photoDataUrl = '';
   state.photoExternal = '';
   photoInput.value = '';
   updatePhotoUI();
   renderQR();
-});
+}
+document.querySelectorAll('.remove-photo-btn').forEach((btn) =>
+  btn.addEventListener('click', clearPhoto),
+);
+photoPickBtn2.addEventListener('click', () => photoInput.click());
 
 // ====== FLIP + 3D TILT ======
 function setFlipped(on) {
@@ -655,6 +1013,7 @@ function setFlipped(on) {
 }
 function toggleFlip() {
   setFlipped(!flipInner.classList.contains('flipped'));
+  playUiSound();
 }
 flipBtnFront.addEventListener('click', toggleFlip);
 flipBtnPanel.addEventListener('click', toggleFlip);
@@ -695,8 +1054,8 @@ voiceBtn.addEventListener('click', () => {
     return;
   }
   const text = [
-    `${t('greetingPrefix')}, ${state.receiverName || t('dearFriend')}!`,
-    shayariPlainText(getShayaris()[currentShayariIdx]),
+    `${getCardTexts().title}, ${state.receiverName || t('dearFriend')}!`,
+    shayariPlainText(currentShayariText()),
     customMsgDisplay.textContent,
   ].join(' ');
   const utter = new SpeechSynthesisUtterance(text);
@@ -717,9 +1076,10 @@ let musicStep = 0;
 const MUSIC_PATTERN = [0, 2, 4, 5, 4, 2, 3, 4, 0, 2, 4, 5, 7, 5, 4, 2];
 const MUSIC_NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
 function updateMusicBtn() {
-  if (!musicBtn) return;
-  musicBtn.textContent = musicOn ? t('musicOn') : t('musicBtn');
-  musicBtn.setAttribute('aria-pressed', String(musicOn));
+  document.querySelectorAll('.music-toggle-btn').forEach((btn) => {
+    btn.textContent = musicOn ? t('musicOn') : t('musicBtn');
+    btn.setAttribute('aria-pressed', String(musicOn));
+  });
 }
 function playMusicNote(freq) {
   if (!musicCtx) return;
@@ -736,7 +1096,7 @@ function playMusicNote(freq) {
   osc.start(now);
   osc.stop(now + 0.6);
 }
-musicBtn.addEventListener('click', () => {
+function toggleMusic() {
   if (musicOn) {
     musicOn = false;
     clearInterval(musicTimer);
@@ -767,7 +1127,10 @@ musicBtn.addEventListener('click', () => {
   } catch (e) {
     showToast(state.lang === 'hi' ? 'Is browser mein music nahi chal paya.' : 'Music could not play in this browser.');
   }
-});
+}
+document.querySelectorAll('.music-toggle-btn').forEach((btn) =>
+  btn.addEventListener('click', toggleMusic),
+);
 
 // ====== SHARE URL / QR ======
 function getBaseUrl() {
@@ -783,6 +1146,10 @@ function buildShareUrl() {
   if (state.lang === 'en') q.set('lang', 'en');
   if (state.customMessage.trim()) q.set('msg', state.customMessage.trim().slice(0, CONFIG.maxMessageLength));
   if (state.photoExternal) q.set('photo', state.photoExternal);
+  if (state.font !== 'modern') q.set('font', state.font);
+  if (state.align !== 'center') q.set('align', state.align);
+  if (state.cardBg !== 'classic') q.set('bg', state.cardBg);
+  if (state.festival) q.set('festival', state.festival);
   return { sender, to, url: `${getBaseUrl()}?${q.toString()}` };
 }
 
@@ -812,13 +1179,17 @@ function renderQR() {
       }
     }
     currentQrDataUrl = c.toDataURL('image/png');
-    qrImgBack.src = currentQrDataUrl;
-    qrImgPanel.src = currentQrDataUrl;
+    document.querySelectorAll('.qr-live-img').forEach((img) => {
+      img.src = currentQrDataUrl;
+      img.classList.remove('qr-pop');
+      void img.offsetWidth;
+      img.classList.add('qr-pop');
+    });
   } catch (e) {
     currentQrDataUrl = '';
   }
 }
-downloadQrBtn.addEventListener('click', () => {
+function downloadQr() {
   if (!currentQrDataUrl) renderQR();
   if (!currentQrDataUrl) {
     showToast(state.lang === 'hi' ? 'QR nahi ban paya.' : 'Could not create the QR code.');
@@ -828,7 +1199,8 @@ downloadQrBtn.addEventListener('click', () => {
   a.href = currentQrDataUrl;
   a.download = 'new-year-qr.png';
   a.click();
-});
+}
+downloadQrBtn.addEventListener('click', downloadQr);
 
 // ====== PNG POSTER EXPORT ======
 function mulberry32(seed) {
@@ -924,6 +1296,42 @@ async function downloadPoster() {
     }
   });
 
+  // Card background style chosen in the studio.
+  if (state.cardBg === 'glow') {
+    const glow = g.createRadialGradient(W / 2, 120, 40, W / 2, 120, 640);
+    glow.addColorStop(0, pal.accent);
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalAlpha = 0.32;
+    g.fillStyle = glow;
+    g.fillRect(0, 0, W, H);
+    g.globalAlpha = 1;
+  } else if (state.cardBg === 'stars') {
+    g.fillStyle = pal.accent;
+    for (let sx = 60; sx < W; sx += 64) {
+      for (let sy = 60; sy < H; sy += 64) {
+        g.globalAlpha = 0.35;
+        g.beginPath();
+        g.arc(sx + ((sy / 64) % 2) * 32, sy, 3, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.globalAlpha = 1;
+  } else if (state.cardBg === 'frame') {
+    g.strokeStyle = pal.accent;
+    g.lineWidth = 4;
+    roundRectPath(g, 34, 34, W - 68, H - 68, 36);
+    g.stroke();
+    g.lineWidth = 1.5;
+    g.globalAlpha = 0.7;
+    roundRectPath(g, 52, 52, W - 104, H - 104, 28);
+    g.stroke();
+    g.globalAlpha = 1;
+  }
+
+  const cardTexts = getCardTexts();
+  const fontStack = FONTS[state.font].stack;
+  const alignX = state.align === 'left' ? 100 : state.align === 'right' ? W - 100 : W / 2;
+
   g.textAlign = 'center';
   const grad = g.createLinearGradient(0, 0, W, 0);
   grad.addColorStop(0, pal.accent);
@@ -932,15 +1340,17 @@ async function downloadPoster() {
   let y = 168;
   g.fillStyle = grad;
   g.font = '900 96px "Segoe UI", system-ui, sans-serif';
-  g.fillText('Happy New Year', W / 2, y);
+  g.fillText(cardTexts.title, W / 2, y);
   y += 128;
-  g.font = '900 158px "Segoe UI", system-ui, sans-serif';
-  g.fillText(CONFIG.year, W / 2, y);
+  g.font = cardTexts.banner.length > 8 ? '900 92px "Segoe UI", system-ui, sans-serif' : '900 158px "Segoe UI", system-ui, sans-serif';
+  g.fillText(cardTexts.banner, W / 2, y);
   y += 92;
 
   g.fillStyle = pal.text;
-  g.font = '800 58px "Segoe UI", system-ui, sans-serif';
-  y = wrapText(g, `${t('greetingPrefix')}, ${state.receiverName || t('dearFriend')}!`, W / 2, y, 880, 68, 2) + 18;
+  g.textAlign = state.align;
+  g.font = `800 58px ${fontStack}`;
+  y = wrapText(g, `${cardTexts.title}, ${state.receiverName || t('dearFriend')}!`, alignX, y, 880, 68, 2) + 18;
+  g.textAlign = 'center';
 
   const photoSrc = currentPhotoSrc();
   let photoDrawn = false;
@@ -970,24 +1380,25 @@ async function downloadPoster() {
   }
 
   g.fillStyle = pal.text;
-  g.font = photoDrawn
-    ? '400 38px "Segoe UI", system-ui, sans-serif'
-    : '400 42px "Segoe UI", system-ui, sans-serif';
-  const shayari = shayariPlainText(getShayaris()[currentShayariIdx]);
-  y = wrapText(g, shayari, W / 2, y, 880, photoDrawn ? 52 : 58, photoDrawn ? 4 : 6) + 14;
+  g.font = photoDrawn ? `400 38px ${fontStack}` : `400 42px ${fontStack}`;
+  g.textAlign = state.align;
+  const shayari = shayariPlainText(currentShayariText());
+  y = wrapText(g, shayari, alignX, y, 880, photoDrawn ? 52 : 58, photoDrawn ? 4 : 6) + 14;
 
   // Only add the custom message when there is room left above the sender
   // line and the QR block in the bottom-right corner.
   if (y < H - 330) {
     g.fillStyle = pal.muted;
-    g.font = 'italic 400 34px "Segoe UI", system-ui, sans-serif';
-    y = wrapText(g, customMsgDisplay.textContent, W / 2, y, 880, 46, photoDrawn ? 2 : 3) + 18;
+    g.font = `italic 400 34px ${fontStack}`;
+    y = wrapText(g, customMsgDisplay.textContent, alignX, y, 880, 46, photoDrawn ? 2 : 3) + 18;
   }
 
   g.fillStyle = pal.accent;
   g.font = '700 40px "Segoe UI", system-ui, sans-serif';
+  g.textAlign = state.align;
   const senderY = Math.min(y + 12, currentQrDataUrl ? H - 252 : H - 150);
-  g.fillText(`— ${currentSender()}`, W / 2, senderY);
+  g.fillText(`— ${currentSender()}`, alignX, senderY);
+  g.textAlign = 'center';
 
   if (currentQrDataUrl) {
     try {
@@ -1001,32 +1412,50 @@ async function downloadPoster() {
 
   const a = document.createElement('a');
   a.href = c.toDataURL('image/png');
-  a.download = `happy-new-year-${CONFIG.year}.png`;
+  a.download = state.festival ? `happy-${state.festival}.png` : `happy-new-year-${CONFIG.year}.png`;
   a.click();
 }
-downloadPngBtn.addEventListener('click', async () => {
+async function downloadPosterWithToast(btn) {
+  let savedHtml = null;
+  if (btn) {
+    savedHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = t('generating');
+  }
   try {
     await downloadPoster();
     showToast(state.lang === 'hi' ? '⬇️ PNG poster download ho gaya!' : '⬇️ PNG poster downloaded!');
   } catch (e) {
     showToast(state.lang === 'hi' ? 'PNG nahi ban paya — dobara try karein.' : 'Could not create the PNG — please try again.');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = savedHtml;
+    }
   }
-});
+}
+downloadPngBtn.addEventListener('click', (e) => downloadPosterWithToast(e.currentTarget));
 
 // ====== PRINT / PDF ======
 function populatePrint() {
-  printReceiver.textContent = `${t('greetingPrefix')}, ${state.receiverName || t('dearFriend')}!`;
-  printShayari.textContent = shayariPlainText(getShayaris()[currentShayariIdx]);
+  const c = getCardTexts();
+  printReceiver.textContent = `${c.title}, ${state.receiverName || t('dearFriend')}!`;
+  printYear.textContent = c.banner;
+  printShayari.textContent = shayariPlainText(currentShayariText());
   printMsg.textContent = customMsgDisplay.textContent;
   printSender.textContent = `— ${currentSender()}`;
+  const sheet = document.getElementById('printSheet');
+  sheet.style.fontFamily = FONTS[state.font].stack;
+  sheet.style.textAlign = state.align;
 }
-printBtn.addEventListener('click', () => {
+function doPrint() {
   populatePrint();
   window.print();
-});
+}
+printBtn.addEventListener('click', doPrint);
 
 // ====== REVEAL ======
-function revealWish(name) {
+function revealWish(name, keepShayari = false) {
   const cleanName = name && name.trim() ? name.trim() : '';
   renderReceiver(cleanName || t('dearFriend'));
   state.hasRevealed = true;
@@ -1038,7 +1467,7 @@ function revealWish(name) {
     customSenderInput.value = cleanName;
   }
   senderDisplay.textContent = urlSender || CONFIG.defaultSender;
-  currentShayariIdx = Math.floor(Math.random() * getShayaris().length);
+  if (!keepShayari) currentShayariIdx = Math.floor(Math.random() * getShayaris().length);
   renderShayari();
   updateCustomMsgDisplay();
   updatePhotoUI();
@@ -1098,11 +1527,16 @@ customToInput.addEventListener('input', () => {
   renderQR();
 });
 
-whatsappShareBtn.addEventListener('click', () => {
+function shareOnWhatsApp() {
   const { sender, to, url } = buildShareUrl();
   bumpStat('shares');
+  const cardTitle = getCardTexts().title;
   let message;
-  if (state.lang === 'en') {
+  if (state.festival) {
+    message = to
+      ? `✨ *${cardTitle}, ${to}!* 🎆\n\n*${sender}* ${state.lang === 'en' ? 'has made a special surprise card in your name — open it now' : 'ne aapke naam se ek special surprise card banaya hai, abhi kholein'} 👇\n${url}`
+      : `✨ *${sender}* ${state.lang === 'en' ? 'has sent you a special' : 'ne aapke liye ek khaas'} *${cardTitle}* ${state.lang === 'en' ? 'surprise' : 'surprise'}! 🎁🎆\n\n${state.lang === 'en' ? 'Click below to see your greeting' : 'Apna naam dekhne ke liye niche click karein'} 👇\n${url}`;
+  } else if (state.lang === 'en') {
     message = to
       ? `✨ *Happy New Year ${CONFIG.year}, ${to}!* 🎆\n\n*${sender}* has made a special surprise card in your name — open it now 👇\n${url}`
       : `✨ *${sender}* has sent you a special *Happy New Year ${CONFIG.year}* surprise! 🎁🎆\n\nClick below to see your greeting 👇\n${url}`;
@@ -1112,17 +1546,30 @@ whatsappShareBtn.addEventListener('click', () => {
     message = `✨ *${sender}* ne aapke liye ek khaas *Happy New Year ${CONFIG.year}* surprise bheja hai! 🎁🎆\n\nApna naam dekhne ke liye niche click karein 👇\n${url}`;
   }
   window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
-});
+}
+whatsappShareBtn.addEventListener('click', shareOnWhatsApp);
 
-copyLinkBtn.addEventListener('click', async () => {
+function flashCopied(btn) {
+  if (!btn) return;
+  const orig = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = t('copied');
+  setTimeout(() => {
+    btn.innerHTML = orig;
+    btn.disabled = false;
+  }, 1600);
+}
+async function copyShareLink(btn) {
   const { url } = buildShareUrl();
   if (await copyText(url)) {
     bumpStat('copies');
+    flashCopied(btn);
     showToast(state.lang === 'hi' ? 'Status link copy ho gaya!' : 'Status link copied!');
   } else {
     showToast(state.lang === 'hi' ? 'URL bar se link copy kar lein.' : 'Please copy the link from the address bar.');
   }
-});
+}
+copyLinkBtn.addEventListener('click', (e) => copyShareLink(e.currentTarget));
 
 openBulkBtn.addEventListener('click', () => showCard(bulkCard));
 backToWishBtn.addEventListener('click', () => {
@@ -1162,6 +1609,10 @@ generateBulkBtn.addEventListener('click', () => {
     q.set('from', bulkSender);
     if (state.theme !== 'midnight') q.set('theme', state.theme);
     if (state.lang === 'en') q.set('lang', 'en');
+    if (state.font !== 'modern') q.set('font', state.font);
+    if (state.align !== 'center') q.set('align', state.align);
+    if (state.cardBg !== 'classic') q.set('bg', state.cardBg);
+    if (state.festival) q.set('festival', state.festival);
     const personalUrl = `${getBaseUrl()}?${q.toString()}`;
     const waText =
       state.lang === 'en'
@@ -1237,16 +1688,425 @@ downloadBulkBtn.addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 });
 
+
+// ====== V3: COLLECTIONS, GALLERY, EFFECTS STUDIO, HERO, NAV, RESET ======
+function scrollToEl(el) {
+  if (!el) return;
+  try {
+    el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  } catch (e) {}
+}
+
+const SHAYARI_CATS = ['all', 'general', 'friendship', 'family', 'motivational'];
+function catI18nKey(cat) {
+  return 'cat' + cat[0].toUpperCase() + cat.slice(1);
+}
+function buildShayariFilters() {
+  shayariFilters.innerHTML = '';
+  SHAYARI_CATS.forEach((cat) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip' + (state.shayariCat === cat ? ' active' : '');
+    btn.textContent = t(catI18nKey(cat));
+    btn.setAttribute('aria-pressed', String(state.shayariCat === cat));
+    btn.addEventListener('click', () => {
+      state.shayariCat = cat;
+      buildShayariFilters();
+      renderShayariCollection();
+      playUiSound();
+    });
+    shayariFilters.appendChild(btn);
+  });
+}
+function renderShayariCollection() {
+  if (!shayariGrid) return;
+  buildShayariFilters();
+  const list = getShayaris();
+  shayariGrid.innerHTML = '';
+  list.forEach((entry, idx) => {
+    if (state.shayariCat !== 'all' && entry.cat !== state.shayariCat) return;
+    const card = document.createElement('article');
+    card.className = 'shayari-card';
+    card.style.animationDelay = `${idx * 60}ms`;
+    const textEl = document.createElement('p');
+    textEl.innerHTML = entry.text; // static built-in strings only
+    const meta = document.createElement('span');
+    meta.className = 'shayari-cat';
+    meta.textContent = t(catI18nKey(entry.cat));
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-outline shayari-use';
+    btn.textContent = t('useShayari');
+    btn.addEventListener('click', () => {
+      currentShayariIdx = idx;
+      renderShayari();
+      playUiSound();
+      if (!state.hasRevealed) {
+        revealWish(viewerNameInput.value, true);
+      } else {
+        showCard(wishCard);
+        scrollToEl(wishCard);
+      }
+    });
+    card.appendChild(textEl);
+    card.appendChild(meta);
+    card.appendChild(btn);
+    shayariGrid.appendChild(card);
+  });
+}
+
+function renderGallery() {
+  if (!galleryTrack) return;
+  galleryTrack.innerHTML = '';
+  Object.entries(THEMES).forEach(([key, theme]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'gal-card' + (state.theme === key ? ' active' : '');
+    btn.style.background = `linear-gradient(150deg, ${theme.swatch[0]}, ${theme.swatch[1]})`;
+    btn.style.color = theme.canvas.text;
+    const emoji = document.createElement('span');
+    emoji.className = 'gal-emoji';
+    emoji.textContent = '🎆';
+    const nameEl = document.createElement('strong');
+    nameEl.textContent = theme.label;
+    const sub = document.createElement('span');
+    sub.textContent = `Happy New Year ${CONFIG.year}`;
+    const applyEl = document.createElement('span');
+    applyEl.className = 'gal-apply';
+    applyEl.textContent = t('galleryApply');
+    btn.append(emoji, nameEl, sub, applyEl);
+    btn.addEventListener('click', () => {
+      applyTheme(key);
+      renderGallery();
+      playUiSound();
+      if (state.hasRevealed) {
+        showCard(wishCard);
+        scrollToEl(wishCard);
+      } else {
+        scrollToEl(entryCard);
+      }
+    });
+    galleryTrack.appendChild(btn);
+  });
+}
+galleryPrevBtn.addEventListener('click', () =>
+  galleryTrack.scrollBy({ left: -340, behavior: reducedMotion ? 'auto' : 'smooth' }),
+);
+galleryNextBtn.addEventListener('click', () =>
+  galleryTrack.scrollBy({ left: 340, behavior: reducedMotion ? 'auto' : 'smooth' }),
+);
+
+function renderFestivals() {
+  if (!festivalGrid) return;
+  festivalGrid.innerHTML = '';
+  Object.entries(FESTIVALS).forEach(([key, f]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fest-card' + (state.festival === key ? ' active' : '');
+    const emoji = document.createElement('span');
+    emoji.className = 'fest-emoji';
+    emoji.textContent = f.emoji;
+    const nameEl = document.createElement('strong');
+    nameEl.textContent = f.name[state.lang];
+    const sub = document.createElement('span');
+    sub.textContent = f.banner[state.lang];
+    btn.append(emoji, nameEl, sub);
+    btn.addEventListener('click', () => {
+      applyFestival(key);
+      renderFestivals();
+      if (state.hasRevealed) {
+        showCard(wishCard);
+        scrollToEl(wishCard);
+      } else {
+        scrollToEl(entryCard);
+      }
+    });
+    festivalGrid.appendChild(btn);
+  });
+}
+festivalResetBtn.addEventListener('click', () => {
+  applyFestival(null);
+  renderFestivals();
+});
+
+// --- Celebration effects studio controls ---
+function updateFxUI() {
+  fxIntensity.value = String(state.fxIntensity);
+  fxIntensityVal.textContent = `${state.fxIntensity}%`;
+  particlesToggleBtn.setAttribute('aria-pressed', String(state.particlesOn));
+  soundToggleBtn.setAttribute('aria-pressed', String(state.soundOn));
+}
+fxIntensity.addEventListener('input', () => {
+  state.fxIntensity = Number(fxIntensity.value);
+  fxIntensityVal.textContent = `${state.fxIntensity}%`;
+  try { localStorage.setItem('ny_fx', String(state.fxIntensity)); } catch (e) {}
+});
+fxFireworksBtn.addEventListener('click', () => {
+  launchGrandCelebration();
+  playUiSound();
+});
+fxConfettiBtn.addEventListener('click', () => {
+  spawnConfetti(120);
+  playUiSound();
+});
+particlesToggleBtn.addEventListener('click', () => {
+  state.particlesOn = !state.particlesOn;
+  try { localStorage.setItem('ny_particles', state.particlesOn ? '1' : '0'); } catch (e) {}
+  updateFxUI();
+});
+soundToggleBtn.addEventListener('click', () => {
+  state.soundOn = !state.soundOn;
+  try { localStorage.setItem('ny_sound', state.soundOn ? '1' : '0'); } catch (e) {}
+  updateFxUI();
+  playUiSound();
+});
+function updateFullscreenBtn() {
+  if (!fullscreenBtn) return;
+  fullscreenBtn.textContent = document.fullscreenElement ? t('fsExit') : t('fsEnter');
+}
+fullscreenBtn.addEventListener('click', () => {
+  if (document.fullscreenElement) {
+    const p = document.exitFullscreen && document.exitFullscreen();
+    if (p && p.catch) p.catch(() => {});
+    return;
+  }
+  const el = document.documentElement;
+  const req = el.requestFullscreen && el.requestFullscreen();
+  if (req && req.catch) {
+    req.catch(() =>
+      showToast(state.lang === 'hi' ? 'Fullscreen is browser mein nahi mila.' : 'Fullscreen is not available in this browser.'),
+    );
+  }
+  launchGrandCelebration();
+});
+document.addEventListener('fullscreenchange', updateFullscreenBtn);
+
+// --- Studio selects ---
+fontSelect.addEventListener('change', () => { applyFont(fontSelect.value); playUiSound(); });
+alignSelect.addEventListener('change', () => { applyAlign(alignSelect.value); playUiSound(); });
+bgSelect.addEventListener('change', () => { applyCardBg(bgSelect.value); playUiSound(); });
+
+// --- Hero actions ---
+heroCreateBtn.addEventListener('click', () => {
+  playUiSound();
+  if (!state.hasRevealed) {
+    showCard(entryCard);
+    scrollToEl(entryCard);
+    setTimeout(() => {
+      try { viewerNameInput.focus({ preventScroll: true }); } catch (e) {}
+    }, reducedMotion ? 0 : 500);
+  } else {
+    showCard(wishCard);
+    setFlipped(false);
+    scrollToEl(wishCard);
+  }
+});
+heroExploreBtn.addEventListener('click', () => scrollToEl(document.getElementById('gallerySection')));
+heroCelebrateBtn.addEventListener('click', () => {
+  playCelebrationChime();
+  launchGrandCelebration();
+});
+heroShareBtn.addEventListener('click', shareOnWhatsApp);
+scrollDownBtn.addEventListener('click', () =>
+  scrollToEl(state.hasRevealed ? wishCard : entryCard),
+);
+
+// Magnetic hover on hero buttons (fine pointers only, never reduced motion)
+if (finePointer && !reducedMotion) {
+  document.querySelectorAll('.magnetic').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const x = e.clientX - (r.left + r.width / 2);
+      const y = e.clientY - (r.top + r.height / 2);
+      el.style.transform = `translate(${(x * 0.16).toFixed(1)}px, ${(y * 0.3).toFixed(1)}px)`;
+    });
+    el.addEventListener('pointerleave', () => {
+      el.style.transform = '';
+    });
+  });
+}
+
+// --- Photo parallax (rAF-throttled, clipped by the frame) ---
+let parallaxTicking = false;
+function updateParallax() {
+  parallaxTicking = false;
+  if (reducedMotion || photoFrame.classList.contains('hidden')) return;
+  const r = photoFrame.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > window.innerHeight) return;
+  const offset = ((r.top + r.height / 2) - window.innerHeight / 2) * 0.05;
+  cardPhoto.style.transform = `scale(1.18) translateY(${(-offset).toFixed(1)}px)`;
+}
+window.addEventListener(
+  'scroll',
+  () => {
+    if (!parallaxTicking) {
+      parallaxTicking = true;
+      requestAnimationFrame(updateParallax);
+    }
+  },
+  { passive: true },
+);
+
+// --- Download & Share Center actions + reset ---
+function wireActionButtons() {
+  const on = (cls, fn) =>
+    document.querySelectorAll(cls).forEach((b) => b.addEventListener('click', (e) => fn(e.currentTarget)));
+  on('.act-whatsapp', () => shareOnWhatsApp());
+  on('.act-copy-link', (btn) => copyShareLink(btn));
+  on('.act-download-png', (btn) => downloadPosterWithToast(btn));
+  on('.act-print', () => doPrint());
+  on('.act-download-qr', () => downloadQr());
+  on('.act-flip', () => {
+    if (!state.hasRevealed) {
+      revealWish(viewerNameInput.value);
+    } else {
+      showCard(wishCard);
+      toggleFlip();
+      scrollToEl(wishCard);
+    }
+  });
+  on('.act-reset', () => resetSettings());
+}
+
+function resetSettings() {
+  ['ny_theme', 'ny_lang', 'ny_font', 'ny_align', 'ny_bg', 'ny_sound', 'ny_fx', 'ny_particles', 'ny_viewer_name'].forEach(
+    (k) => { try { localStorage.removeItem(k); } catch (e) {} },
+  );
+  Object.keys(stats).forEach((k) => { stats[k] = 0; });
+  try { localStorage.setItem('ny_stats_v2', JSON.stringify(stats)); } catch (e) {}
+  state.soundOn = false;
+  state.particlesOn = !reducedMotion;
+  state.fxIntensity = 60;
+  state.shayariCat = 'all';
+  clearPhoto();
+  customToInput.value = '';
+  customMsgInput.value = '';
+  state.customMessage = '';
+  customSenderInput.value = '';
+  senderDisplay.textContent = senderName;
+  viewerNameInput.value = '';
+  if (state.festival) applyFestival(null);
+  applyFont('modern', false);
+  applyAlign('center', false);
+  applyCardBg('classic', false);
+  applyTheme('midnight', false);
+  applyLang('hi', false);
+  updateFxUI();
+  renderStats();
+  if (!reducedMotion) {
+    setFlipped(true);
+    setTimeout(() => setFlipped(false), 880);
+  }
+  showToast(t('resetDone'));
+}
+
+// --- Scroll reveal + premium nav indicator ---
+function initScrollFx() {
+  const revealEls = document.querySelectorAll('.reveal');
+  if (reducedMotion || !('IntersectionObserver' in window)) {
+    revealEls.forEach((el) => el.classList.add('in-view'));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add('in-view');
+            io.unobserve(en.target);
+          }
+        });
+      },
+      { threshold: 0.1 },
+    );
+    revealEls.forEach((el) => io.observe(el));
+  }
+
+  const links = [...document.querySelectorAll('[data-navlink]')];
+  function moveIndicator(link) {
+    if (!link || !navIndicator) return;
+    navIndicator.style.width = `${link.offsetWidth}px`;
+    navIndicator.style.transform = `translateX(${link.offsetLeft}px)`;
+  }
+  function setActive(rawId) {
+    const id = rawId === 'wishCard' ? 'entryCard' : rawId;
+    links.forEach((l) => {
+      const on = l.dataset.navlink === id;
+      l.classList.toggle('active', on);
+      if (on) {
+        l.setAttribute('aria-current', 'true');
+        moveIndicator(l);
+      } else {
+        l.removeAttribute('aria-current');
+      }
+    });
+  }
+  links.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const target = link.dataset.navlink;
+      if (target === 'entryCard') {
+        e.preventDefault();
+        if (state.hasRevealed) {
+          showCard(wishCard);
+          scrollToEl(wishCard);
+        } else {
+          showCard(entryCard);
+          scrollToEl(entryCard);
+        }
+      } else if (target === 'bulkCard') {
+        e.preventDefault();
+        showCard(bulkCard);
+        scrollToEl(bulkCard);
+      }
+    });
+  });
+  window.addEventListener('resize', () => {
+    const cur = document.querySelector('[data-navlink].active');
+    if (cur) moveIndicator(cur);
+  });
+  if ('IntersectionObserver' in window && !reducedMotion) {
+    const secIo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) setActive(en.target.id);
+        });
+      },
+      { rootMargin: '-35% 0px -55% 0px' },
+    );
+    ['entryCard', 'wishCard', 'shayariSection', 'effectsSection', 'gallerySection', 'festivalSection', 'bulkCard'].forEach(
+      (id) => {
+        const el = document.getElementById(id);
+        if (el) secIo.observe(el);
+      },
+    );
+  }
+  requestAnimationFrame(() => setActive(state.hasRevealed ? 'wishCard' : 'entryCard'));
+}
+
 // ====== FIREWORKS + CONFETTI CANVAS ENGINE ======
 const canvas = document.getElementById('fxCanvas');
 const ctx = canvas.getContext('2d');
 let sparks = [];
 let confetti = [];
+let ambientParticles = [];
+let fxFrame = 0;
+function initAmbientParticles() {
+  const area = window.innerWidth * window.innerHeight;
+  const count = Math.min(90, Math.max(26, Math.floor(area / 20000)));
+  ambientParticles = Array.from({ length: count }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: 1 + Math.random() * 2.2,
+    vy: -(0.12 + Math.random() * 0.4),
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.008 + Math.random() * 0.02,
+    color: palette[Math.floor(Math.random() * palette.length)],
+  }));
+}
 const palette = ['#ffd86f', '#ff6b6b', '#4ecdc4', '#ff9ff3', '#feca57', '#74b9ff', '#ffffff'];
 
 function resizeCanvas() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
+  initAmbientParticles();
 }
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
@@ -1288,6 +2148,13 @@ function spawnConfetti(amount = 65) {
 }
 
 function launchGrandCelebration() {
+  // Raise the canvas over the card for a few seconds so the celebration
+  // feels like an overlay, then settle back behind the UI.
+  document.body.classList.add('celebrating');
+  clearTimeout(launchGrandCelebration._timer);
+  launchGrandCelebration._timer = setTimeout(() => {
+    document.body.classList.remove('celebrating');
+  }, 4500);
   spawnConfetti(80);
   for (let i = 0; i < 5; i++) {
     setTimeout(() => {
@@ -1301,6 +2168,8 @@ function launchGrandCelebration() {
 
 if (!reducedMotion) {
   setInterval(() => {
+    if (state.fxIntensity <= 0) return;
+    if (Math.random() * 100 >= state.fxIntensity) return;
     createFirework(
       Math.random() * canvas.width * 0.8 + canvas.width * 0.1,
       Math.random() * canvas.height * 0.5 + canvas.height * 0.08,
@@ -1315,6 +2184,26 @@ function animate() {
   ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.globalCompositeOperation = 'source-over';
+
+  fxFrame++;
+  if (state.particlesOn && !reducedMotion) {
+    for (const pt of ambientParticles) {
+      pt.y += pt.vy;
+      pt.x += Math.sin(fxFrame * pt.speed + pt.phase) * 0.3;
+      if (pt.y < -6) {
+        pt.y = canvas.height + 6;
+        pt.x = Math.random() * canvas.width;
+      }
+      if (pt.x < -6) pt.x = canvas.width + 6;
+      else if (pt.x > canvas.width + 6) pt.x = -6;
+      ctx.globalAlpha = 0.25 + 0.55 * Math.abs(Math.sin(fxFrame * pt.speed + pt.phase));
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
 
   for (let i = sparks.length - 1; i >= 0; i--) {
     const p = sparks[i];
@@ -1362,6 +2251,14 @@ applyTheme(state.theme, false);
 applyLang(state.lang, false);
 updateCharCount();
 updatePhotoUI();
+applyFont(state.font, false);
+applyAlign(state.align, false);
+applyCardBg(state.cardBg, false);
+updateFxUI();
+updateFullscreenBtn();
+initScrollFx();
+wireActionButtons();
+updateParallax();
 tickCountdown();
 renderStats();
 try {
@@ -1379,6 +2276,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) 
 // Routing on load is LAST (after the canvas engine above is initialized, so a
 // direct ?to= link can reveal the wish and celebrate immediately — calling
 // revealWish() earlier hit a TDZ ReferenceError on `confetti`).
+if (urlFestival) applyFestival(urlFestival, { fromInit: true });
 if (isAdminMode) {
   showCard(bulkCard);
 } else if (urlReceiver) {

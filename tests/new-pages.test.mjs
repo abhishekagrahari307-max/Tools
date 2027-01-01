@@ -128,7 +128,11 @@ test('the WhatsApp preview image the card advertises actually ships at 1200x630'
 });
 
 test('Version 2.0 themes: 10 whitelisted themes, param validated, CSS+JS in sync', () => {
-  const keys = [...newYearJs.matchAll(/^\s{2}(\w+): \{ label:/gm)].map((m) => m[1]);
+  const themesBlock = newYearJs.slice(
+    newYearJs.indexOf('const THEMES = {'),
+    newYearJs.indexOf('\n};', newYearJs.indexOf('const THEMES = {')),
+  );
+  const keys = [...themesBlock.matchAll(/^\s{2}(\w+): \{ label:/gm)].map((m) => m[1]);
   assert.equal(keys.length, 10, 'expected 10 themes, got ' + keys.join(','));
   keys.forEach((key) =>
     assert.ok(
@@ -204,8 +208,67 @@ test('Version 2.0 PWA: manifest, icons and a page-only service worker ship', () 
   ['new-year.html', 'new-year.css', 'new-year.js', 'vendor/qrcode-generator.js'].forEach((file) =>
     assert.ok(sw.includes(file), 'service worker should cache ' + file),
   );
-  assert.match(sw, /toolkit-new-year-v2/);
+  assert.match(sw, /toolkit-new-year-v3/);
   assert.match(newYearJs, /serviceWorker.*register\('\.\/new-year-sw\.js'\)/s);
+});
+
+
+test('Version 3.0 studio: font/alignment/background params are whitelisted and wired', () => {
+  assert.match(newYearJs, /FONTS\[params\.get\('font'\)\]/);
+  assert.match(newYearJs, /TEXT_ALIGNS\.includes\(params\.get\('align'\)\)/);
+  assert.match(newYearJs, /CARD_BGS\.includes\(params\.get\('bg'\)\)/);
+  assert.match(newYearJs, /wishCard\.dataset\.font/);
+  assert.match(newYearJs, /wishCard\.dataset\.align/);
+  assert.match(newYearJs, /wishCard\.dataset\.cardBg/);
+  ['elegant', 'display', 'hand'].forEach((font) =>
+    assert.ok(newYearCss.includes(`[data-font='${font}']`), 'missing CSS font ' + font),
+  );
+  ['left', 'center', 'right'].forEach((align) =>
+    assert.ok(newYearCss.includes(`[data-align='${align}']`), 'missing CSS align ' + align),
+  );
+  ['glow', 'stars', 'frame'].forEach((bg) =>
+    assert.ok(newYearCss.includes(`[data-card-bg='${bg}']`), 'missing CSS card-bg ' + bg),
+  );
+  ['fontSelect', 'alignSelect', 'bgSelect'].forEach((id) =>
+    assert.match(newYearHtml, new RegExp(`id="${id}"`), 'missing #' + id),
+  );
+});
+
+test('Version 3.0 festivals: whitelisted modes reuse the card engine', () => {
+  const keys = [...newYearJs.matchAll(/^  (\w+): \{\n    emoji:/gm)].map((m) => m[1]);
+  assert.deepEqual([...keys].sort(), ['christmas', 'diwali', 'eid', 'holi']);
+  assert.match(newYearJs, /FESTIVALS\[params\.get\('festival'\)\]/);
+  assert.match(newYearJs, /function applyFestival\(/);
+  assert.match(newYearJs, /function getCardTexts\(/);
+  assert.match(newYearHtml, /id="festivalGrid"/);
+  assert.match(newYearHtml, /id="festivalResetBtn"/);
+});
+
+test('Version 3.0 sections exist and no static button is dead', () => {
+  ['premiumNav', 'navIndicator', 'heroCreateBtn', 'heroCelebrateBtn', 'heroExploreBtn', 'heroShareBtn', 'scrollDownBtn', 'shayariSection', 'shayariGrid', 'shayariFilters', 'effectsSection', 'fxIntensity', 'fxIntensityVal', 'fxFireworksBtn', 'fxConfettiBtn', 'particlesToggleBtn', 'soundToggleBtn', 'fullscreenBtn', 'gallerySection', 'galleryTrack', 'galleryPrev', 'galleryNext', 'photoSection', 'photoThumbSection', 'photoPickBtn2', 'qrSection', 'qrImgSection', 'festivalSection', 'shareCenterSection', 'cardBadge', 'photoFrame', 'printYear'].forEach(
+    (id) => assert.match(newYearHtml, new RegExp(`id="${id}"`), 'missing #' + id),
+  );
+  // Gallery is generated from the same THEMES table the picker uses.
+  assert.match(newYearJs, /function renderGallery\(/);
+  assert.match(newYearJs, /Object\.entries\(THEMES\)\.forEach/);
+  // Every static <button> must carry an id or an action/shared class that
+  // new-year.js wires up — no decorative dead buttons.
+  const buttons = [...newYearHtml.matchAll(/<button\b([^>]*)>/g)].map((m) => m[1]);
+  assert.ok(buttons.length > 25, 'expected the V3 control surface, got ' + buttons.length);
+  buttons.forEach((attrs) => {
+    assert.ok(
+      /\bid="/.test(attrs) ||
+        /act-|music-toggle-btn|remove-photo-btn/.test(attrs),
+      'button without id/action class: ' + attrs.trim().slice(0, 80),
+    );
+  });
+  // Motion systems are present and reduced-motion aware.
+  assert.match(newYearJs, /initAmbientParticles/);
+  assert.match(newYearJs, /IntersectionObserver/);
+  assert.match(newYearCss, /\.hero-word/);
+  assert.match(newYearCss, /@keyframes wordReveal/);
+  assert.match(newYearCss, /\.reveal\.in-view/);
+  assert.match(newYearCss, /body\.celebrating #fxCanvas/);
 });
 
 test('the design toolkit lists 16 resources with real outbound links', () => {
