@@ -970,6 +970,11 @@ function generateWish() {
   state.customMessage = text;
   updateCharCount();
   updateCustomMsgDisplay();
+  if (customMsgDisplay) {
+    customMsgDisplay.classList.remove('roll-in');
+    void customMsgDisplay.offsetWidth;
+    customMsgDisplay.classList.add('roll-in');
+  }
   renderQR();
   showToast(state.lang === 'hi' ? '✨ Nayi wish taiyaar hai!' : '✨ Your new wish is ready!');
   playUiSound();
@@ -1107,8 +1112,9 @@ const MUSIC_PATTERN = [0, 2, 4, 5, 4, 2, 3, 4, 0, 2, 4, 5, 7, 5, 4, 2];
 const MUSIC_NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
 function updateMusicBtn() {
   document.querySelectorAll('.music-toggle-btn').forEach((btn) => {
-    btn.textContent = musicOn ? t('musicOn') : t('musicBtn');
+    btn.innerHTML = `<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>${musicOn ? t('musicOn') : t('musicBtn')}</span>`;
     btn.setAttribute('aria-pressed', String(musicOn));
+    btn.classList.toggle('playing', musicOn);
   });
 }
 function playMusicNote(freq) {
@@ -1451,6 +1457,8 @@ async function downloadPosterWithToast(btn) {
     savedHtml = btn.innerHTML;
     btn.disabled = true;
     btn.textContent = t('generating');
+    btn.classList.add('is-busy');
+    btn.setAttribute('aria-busy', 'true');
   }
   try {
     await downloadPoster();
@@ -1460,6 +1468,8 @@ async function downloadPosterWithToast(btn) {
   } finally {
     if (btn) {
       btn.disabled = false;
+      btn.classList.remove('is-busy');
+      btn.removeAttribute('aria-busy');
       btn.innerHTML = savedHtml;
     }
   }
@@ -1642,7 +1652,7 @@ generateBulkBtn.addEventListener('click', () => {
   generatedBulkRows = [];
   const fragment = document.createDocumentFragment();
 
-  rawNames.forEach((friendName) => {
+  rawNames.forEach((friendName, rowIdx) => {
     const q = new URLSearchParams();
     q.set('to', friendName);
     q.set('from', bulkSender);
@@ -1661,6 +1671,7 @@ generateBulkBtn.addEventListener('click', () => {
 
     const row = document.createElement('div');
     row.className = 'bulk-item';
+    row.style.animationDelay = `${Math.min(rowIdx, 14) * 70}ms`;
 
     const nameEl = document.createElement('div');
     nameEl.className = 'bulk-name';
@@ -2294,6 +2305,7 @@ applyFont(state.font, false);
 applyAlign(state.align, false);
 applyCardBg(state.cardBg, false);
 updateFxUI();
+updateMusicBtn();
 updateFullscreenBtn();
 initScrollFx();
 wireActionButtons();

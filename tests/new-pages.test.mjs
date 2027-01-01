@@ -208,7 +208,7 @@ test('Version 2.0 PWA: manifest, icons and a page-only service worker ship', () 
   ['new-year.html', 'new-year.css', 'new-year.js', 'vendor/qrcode-generator.js'].forEach((file) =>
     assert.ok(sw.includes(file), 'service worker should cache ' + file),
   );
-  assert.match(sw, /toolkit-new-year-v3/);
+  assert.match(sw, /toolkit-new-year-v4/);
   assert.match(newYearJs, /serviceWorker.*register\('\.\/new-year-sw\.js'\)/s);
 });
 
@@ -280,6 +280,34 @@ test('prayer shayari: per-name personalized entries in Hindi and English', () =>
   assert.match(newYearJs, /function escapeHtmlText\(/, 'receiver name must be HTML-escaped before innerHTML');
   assert.match(newYearJs, /'prayer'\]/, 'prayer is a filterable collection category');
   assert.match(newYearJs, /catPrayer:/, 'prayer category label exists in both dictionaries');
+});
+
+test('Version 4.0 redesign: navy/gold theme, unclipped nav, animated controls', () => {
+  // Midnight Navy + Champagne Gold default theme.
+  assert.match(newYearCss, /--bg1: #101b3c/, 'midnight navy background');
+  assert.match(newYearCss, /--accent: #f6d488/, 'champagne gold accent');
+  // Sticky-nav anchor offsets so sections never hide behind the navbar.
+  assert.match(newYearCss, /scroll-margin-top: 104px/);
+  assert.match(newYearCss, /scroll-padding-top: 104px/);
+  // Cinematic layers: nebula glows + floating hero ornaments.
+  assert.match(newYearHtml, /class="bg-glow g1"/);
+  assert.match(newYearHtml, /class="bg-glow g2"/);
+  assert.equal((newYearHtml.match(/float-orn fo\d/g) || []).length, 5);
+  assert.match(newYearCss, /@keyframes floatY/);
+  assert.match(newYearCss, /@keyframes glowDrift/);
+  // Animated gradient panel rings.
+  assert.match(newYearCss, /\.panel::before/);
+  assert.match(newYearCss, /@keyframes gradShift/);
+  // Music equalizer, download progress, rolling wish text, bulk stagger.
+  assert.match(newYearJs, /class="eq"/, 'music button renders equalizer bars');
+  assert.match(newYearCss, /\.music-toggle-btn\.playing \.eq/);
+  assert.match(newYearJs, /classList\.add\('is-busy'\)/, 'PNG busy progress wired');
+  assert.match(newYearCss, /\.is-busy::after/);
+  assert.match(newYearJs, /classList\.add\('roll-in'\)/, 'generated wish rolls in');
+  assert.match(newYearCss, /@keyframes rollIn/);
+  assert.match(newYearJs, /row\.style\.animationDelay/, 'bulk rows stagger');
+  assert.match(newYearCss, /@keyframes bulkIn/);
+  assert.match(newYearCss, /@keyframes photoIn/);
 });
 
 test('the design toolkit lists 16 resources with real outbound links', () => {
