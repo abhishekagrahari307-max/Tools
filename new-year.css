@@ -2546,3 +2546,62 @@ html {
   border-color: var(--accent);
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
+/* ================= Dual Magic Wish: gift opening + personal links ================= */
+.surprise-overlay.opening .surprise-box {
+  animation: surpriseOut 0.48s ease both;
+}
+.surprise-overlay.opening .surprise-gift {
+  animation: giftOpen 0.48s ease both;
+}
+@keyframes surpriseOut {
+  to {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes giftOpen {
+  0% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1.22) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.55) rotate(10deg);
+    opacity: 0;
+  }
+}
+.surprise-generic-btn {
+  margin-top: 10px;
+}
+.personal-link-box {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
+  text-align: left;
+}
+.personal-link-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.personal-link-row .input-box {
+  flex: 1 1 210px;
+  margin-bottom: 0;
+}
+.personal-link-row .btn {
+  width: auto;
+  flex: 0 0 auto;
+}
+.personal-link-out {
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .surprise-overlay.opening .surprise-box,
+  .surprise-overlay.opening .surprise-gift {
+    animation: none !important;
+  }
+}

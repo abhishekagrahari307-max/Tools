@@ -208,7 +208,7 @@ test('Version 2.0 PWA: manifest, icons and a page-only service worker ship', () 
   ['new-year.html', 'new-year.css', 'new-year.js', 'vendor/qrcode-generator.js'].forEach((file) =>
     assert.ok(sw.includes(file), 'service worker should cache ' + file),
   );
-  assert.match(sw, /toolkit-new-year-v7/);
+  assert.match(sw, /toolkit-new-year-v8/);
   assert.match(newYearJs, /serviceWorker.*register\('\.\/new-year-sw\.js'\)/s);
 });
 
@@ -357,6 +357,24 @@ test('status links open a name-your-own surprise for every viewer', () => {
   assert.match(newYearJs, /surpriseNameInput\.value/, 'typed name drives the greeting');
   assert.equal((newYearJs.match(/surpriseTitleStatus:/g) || []).length, 2, 'status strings in both dictionaries');
   assert.match(newYearCss, /\.surprise-name-input/);
+});
+
+test('dual Magic Wish: generic status mode, remembered name, personal link maker', () => {
+  assert.match(newYearHtml, /id="surpriseGenericBtn"/);
+  assert.match(newYearHtml, /id="personalNameInput"/);
+  assert.match(newYearHtml, /id="genPersonalLinkBtn"/);
+  assert.match(newYearHtml, /id="personalLinkOut"/);
+  assert.match(newYearJs, /surpriseRememberMode/, 'returning-visitor mode exists');
+  assert.match(newYearJs, /ny_viewer_name/, 'remembered name is read from storage');
+  assert.match(newYearJs, /surpriseUseGeneric/, 'no-name generic path exists');
+  assert.match(newYearJs, /genPersonalLinkBtn\.addEventListener/, 'personal link generator wired');
+  assert.equal((newYearJs.match(/surpriseGeneric:/g) || []).length, 2, 'generic strings in both dictionaries');
+  assert.match(newYearCss, /@keyframes giftOpen/, 'gift-open animation exists');
+  assert.match(newYearCss, /\.personal-link-box/);
+  // Homepage carries the animated refresh layer and still links the card.
+  assert.match(home, /homeShimmer/);
+  assert.match(home, /homeDrift/);
+  assert.match(home, /href="\.\/new-year\.html"/);
 });
 
 test('the design toolkit lists 16 resources with real outbound links', () => {

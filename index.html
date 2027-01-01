@@ -710,6 +710,164 @@
         }
       }
     </style>
+  <style>
+    /* ===== Premium animated refresh ===== */
+    .hero {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before,
+    .hero::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero::before {
+      width: 420px;
+      height: 420px;
+      top: -160px;
+      left: -120px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.35), transparent 65%);
+      animation: homeDrift 14s ease-in-out infinite alternate;
+    }
+    .hero::after {
+      width: 380px;
+      height: 380px;
+      bottom: -180px;
+      right: -100px;
+      background: radial-gradient(circle, rgba(245, 197, 66, 0.35), transparent 65%);
+      animation: homeDrift 18s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes homeDrift {
+      from {
+        transform: translate(0, 0) scale(1);
+      }
+      to {
+        transform: translate(40px, 26px) scale(1.12);
+      }
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+    .hero-content > * {
+      animation: homeRise 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    }
+    .hero-content > *:nth-child(2) {
+      animation-delay: 0.12s;
+    }
+    .hero-content > *:nth-child(3) {
+      animation-delay: 0.24s;
+    }
+    @keyframes homeRise {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .hero h1 {
+      background: linear-gradient(92deg, #4338ca, #7c3aed 45%, #d97706 90%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: homeShimmer 6s linear infinite;
+    }
+    @supports not (-webkit-background-clip: text) {
+      .hero h1 {
+        -webkit-text-fill-color: currentColor;
+        color: #4338ca;
+      }
+    }
+    @keyframes homeShimmer {
+      to {
+        background-position: 200% 0;
+      }
+    }
+    .tool-card {
+      transition:
+        transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1),
+        box-shadow 0.35s ease;
+    }
+    .tool-card:hover {
+      transform: translateY(-7px) scale(1.015);
+      box-shadow: 0 24px 44px rgba(60, 40, 120, 0.22);
+    }
+    .tool-card:has(a[href*="new-year.html"]) {
+      box-shadow:
+        0 0 0 2px rgba(245, 197, 66, 0.65),
+        var(--shadow-md);
+    }
+    .tool-card:has(a[href*="new-year.html"]):hover {
+      box-shadow:
+        0 0 0 2px rgba(245, 197, 66, 0.95),
+        0 24px 44px rgba(217, 119, 6, 0.28);
+    }
+    .tool-card:has(a[href*="new-year.html"]) .tool-badge {
+      animation: homeBadgePulse 2.4s ease-in-out infinite;
+    }
+    @keyframes homeBadgePulse {
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(245, 197, 66, 0.5);
+      }
+      50% {
+        box-shadow: 0 0 0 7px rgba(245, 197, 66, 0);
+      }
+    }
+    .category-card {
+      transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+    }
+    .category-card:hover {
+      transform: translateY(-4px);
+    }
+    .category-card:hover .category-icon svg {
+      animation: homePop 0.45s ease;
+    }
+    @keyframes homePop {
+      0% {
+        transform: scale(1);
+      }
+      45% {
+        transform: scale(1.22) rotate(-4deg);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+    .search-bar button {
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.18s ease,
+        box-shadow 0.25s ease;
+    }
+    .search-bar button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(67, 56, 202, 0.35);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero::before,
+      .hero::after,
+      .hero-content > *,
+      .hero h1,
+      .tool-card:has(a[href*="new-year.html"]) .tool-badge,
+      .category-card:hover .category-icon svg {
+        animation: none !important;
+      }
+      .tool-card:hover,
+      .category-card:hover {
+        transform: none !important;
+      }
+    }
+  </style>
   </head>
   <body>
     <header>

@@ -243,7 +243,7 @@ const I18N = {
     catFamily: 'Parivar',
     catMotivational: 'Motivational',
     catPrayer: '🙏 Prarthana',
-    surpriseTitle: '🎁 {name} ke liye surprise!',
+    surpriseTitle: '🎆 Welcome {name}!',
     surpriseSub: '{name}, kisi ne tumhare naam ek khaas Happy New Year wish banayi hai!',
     surpriseTap: '🎁 Kholne ke liye tap karein',
     surpriseNote: '🔊 Tap karte hi tumhare naam ki wish aur shayari sunayi degi',
@@ -251,6 +251,12 @@ const I18N = {
     surpriseSubStatus: 'Apna naam likho — tumhare naam ki khaas Happy New Year wish, shayari aur prarthana sunne ko milegi!',
     surpriseTapStatus: '✨ Mere Naam Ki Wish Kholein',
     surpriseNamePh: 'Tumhara naam likho…',
+    surpriseGeneric: '🎁 Bina naam ke surprise kholein',
+    personalLinkLabel: '🔗 Personal Link Banao',
+    personalLinkPh: 'Jis dost ke liye link banana hai, uska naam likhein',
+    personalLinkBtn: '🔗 Link Banao + Copy',
+    personalLinkCopied: '🔗 {name} ka personal link copy ho gaya!',
+    personalLinkNameNeeded: 'Pehle dost ka naam likhein ✍️',
     actStatusText: 'Status Text Copy',
     actStatusImg: 'Status Image Download',
     statusTextCopied: '📋 Status text copy ho gaya — WhatsApp status par paste karein!',
@@ -376,7 +382,7 @@ const I18N = {
     catFamily: 'Family',
     catMotivational: 'Motivational',
     catPrayer: '🙏 Prayer',
-    surpriseTitle: '🎁 A surprise for {name}!',
+    surpriseTitle: '🎆 Welcome {name}!',
     surpriseSub: '{name}, someone made a special Happy New Year wish in your name!',
     surpriseTap: '🎁 Tap to open your surprise',
     surpriseNote: '🔊 Your wish and shayari will be spoken aloud when you tap',
@@ -384,6 +390,12 @@ const I18N = {
     surpriseSubStatus: 'Type your name — your special Happy New Year wish, shayari and prayer awaits!',
     surpriseTapStatus: '✨ Open My Name Wish',
     surpriseNamePh: 'Type your name…',
+    surpriseGeneric: '🎁 Open without entering a name',
+    personalLinkLabel: '🔗 Create a Personal Link',
+    personalLinkPh: 'Type the friend name for the link',
+    personalLinkBtn: '🔗 Create + Copy Link',
+    personalLinkCopied: '🔗 Personal link for {name} copied!',
+    personalLinkNameNeeded: 'Please type the name first ✍️',
     actStatusText: 'Copy Status Text',
     actStatusImg: 'Download Status Image',
     statusTextCopied: '📋 Status text copied — paste it on your WhatsApp status!',
@@ -572,6 +584,10 @@ const surpriseTitleEl = $('surpriseTitle');
 const surpriseSubEl = $('surpriseSub');
 const surpriseOpenBtn = $('surpriseOpenBtn');
 const surpriseNameInput = $('surpriseNameInput');
+const surpriseGenericBtn = $('surpriseGenericBtn');
+const personalNameInput = $('personalNameInput');
+const genPersonalLinkBtn = $('genPersonalLinkBtn');
+const personalLinkOut = $('personalLinkOut');
 const countdownLabel = $('countdownLabel');
 const cdD = $('cdD');
 const cdH = $('cdH');
@@ -641,6 +657,8 @@ function applyI18n() {
   document.documentElement.lang = state.lang === 'hi' ? 'hi' : 'en';
   updateVoiceBtn();
   updateMusicBtn();
+  const pli = document.getElementById('personalNameInput');
+  if (pli) pli.placeholder = t('personalLinkPh');
 }
 
 function renderStats() {
@@ -2241,6 +2259,30 @@ function wireActionButtons() {
   on('.act-status-img', (btn) => downloadPosterWithToast(btn, 'status'));
 }
 
+// Viral engine: turn any friend's name into a ready-to-send personal link.
+if (genPersonalLinkBtn) {
+  genPersonalLinkBtn.addEventListener('click', async () => {
+    const name = personalNameInput ? personalNameInput.value.trim() : '';
+    if (!name) {
+      showToast(t('personalLinkNameNeeded'));
+      if (personalNameInput) personalNameInput.focus({ preventScroll: true });
+      return;
+    }
+    customToInput.value = name;
+    const url = buildShareUrl().url;
+    if (personalLinkOut) {
+      personalLinkOut.value = url;
+      personalLinkOut.classList.remove('hidden');
+      personalLinkOut.select();
+    }
+    if (await copyText(url)) {
+      bumpStat('shares');
+      showToast(fill(t('personalLinkCopied'), { name }));
+    }
+    playUiSound();
+  });
+}
+
 function resetSettings() {
   ['ny_theme', 'ny_lang', 'ny_font', 'ny_align', 'ny_bg', 'ny_sound', 'ny_fx', 'ny_particles', 'ny_viewer_name'].forEach(
     (k) => { try { localStorage.removeItem(k); } catch (e) {} },
@@ -2551,27 +2593,40 @@ if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) 
 // ====== SURPRISE OPENING (personalised status / WhatsApp links) ======
 let surprisePending = false;
 let surpriseStatusMode = false;
+let surpriseRememberMode = false;
+let surpriseUseGeneric = false;
+let surpriseSavedName = '';
 function maybeShowSurprise() {
   if (!surpriseOverlay) return;
   const statusMode = new URLSearchParams(window.location.search).get('status') === '1';
-  if (!urlReceiver && !statusMode) return;
+  let saved = '';
+  try {
+    saved = (localStorage.getItem('ny_viewer_name') || '').trim();
+  } catch (e) {}
+  // Remember My Name: a returning visitor (same browser) is greeted by the
+  // name they used before. Other devices simply have nothing saved.
+  surpriseRememberMode = !urlReceiver && !statusMode && saved.length > 1;
+  if (!urlReceiver && !statusMode && !surpriseRememberMode) return;
   surprisePending = true;
   surpriseStatusMode = statusMode && !urlReceiver;
+  surpriseSavedName = saved;
   if (surpriseStatusMode) {
-    // Shared from a WhatsApp status: the viewer types their own name and
-    // gets the wish in their name.
+    // Shared from a WhatsApp status: the viewer types their own name — or
+    // opens the generic greeting without typing anything.
     if (surpriseTitleEl) surpriseTitleEl.textContent = t('surpriseTitleStatus');
     if (surpriseSubEl) surpriseSubEl.textContent = t('surpriseSubStatus');
     if (surpriseNameInput) {
       surpriseNameInput.placeholder = t('surpriseNamePh');
       surpriseNameInput.classList.remove('hidden');
     }
+    if (surpriseGenericBtn) surpriseGenericBtn.classList.remove('hidden');
     if (surpriseOpenBtn) surpriseOpenBtn.textContent = t('surpriseTapStatus');
   } else {
-    const name = state.receiverName || urlReceiver;
+    const name = urlReceiver || saved;
     if (surpriseTitleEl) surpriseTitleEl.textContent = fill(t('surpriseTitle'), { name });
     if (surpriseSubEl) surpriseSubEl.textContent = fill(t('surpriseSub'), { name });
     if (surpriseNameInput) surpriseNameInput.classList.add('hidden');
+    if (surpriseGenericBtn) surpriseGenericBtn.classList.add('hidden');
     if (surpriseOpenBtn) surpriseOpenBtn.textContent = t('surpriseTap');
   }
   if (surpriseOpenBtn) iconizeButtons();
@@ -2583,20 +2638,50 @@ function maybeShowSurprise() {
 function openSurprise() {
   if (!surprisePending) return;
   surprisePending = false;
-  surpriseOverlay.classList.add('hidden');
-  if (surpriseStatusMode) {
-    const name = (surpriseNameInput && surpriseNameInput.value.trim()) || t('dearFriend');
-    revealWish(name);
+  const finish = () => {
+    surpriseOverlay.classList.add('hidden');
+    surpriseOverlay.classList.remove('opening');
+    if (surpriseStatusMode || surpriseRememberMode) {
+      let name;
+      if (surpriseUseGeneric) {
+        name = t('dearFriend');
+      } else if (surpriseStatusMode) {
+        name = (surpriseNameInput && surpriseNameInput.value.trim()) || t('dearFriend');
+      } else {
+        name = surpriseSavedName || t('dearFriend');
+      }
+      revealWish(name);
+      if (surpriseUseGeneric) {
+        // A generic peek must not overwrite the remembered name/sender.
+        try { localStorage.removeItem('ny_viewer_name'); } catch (e) {}
+        if (viewerNameInput) viewerNameInput.value = '';
+        if (customSenderInput) customSenderInput.value = '';
+      }
+    }
+    surpriseUseGeneric = false;
+    launchGrandCelebration();
+    // Reuse the voice button so the spoken wish matches the card exactly:
+    // greeting title + receiver name, personalised shayari, custom message.
+    if ('speechSynthesis' in window && voiceBtn && !voiceBtn.disabled) {
+      voiceBtn.click();
+    }
+    scrollToEl(wishCard);
+  };
+  if (reducedMotion) {
+    finish();
+    return;
   }
-  launchGrandCelebration();
-  // Reuse the voice button so the spoken wish matches the card exactly:
-  // greeting title + receiver name, personalised shayari, custom message.
-  if ('speechSynthesis' in window && voiceBtn && !voiceBtn.disabled) {
-    voiceBtn.click();
-  }
-  scrollToEl(wishCard);
+  // The gift pops open first, then the celebration takes over.
+  surpriseOverlay.classList.add('opening');
+  setTimeout(finish, 480);
 }
 if (surpriseOpenBtn) surpriseOpenBtn.addEventListener('click', openSurprise);
+if (surpriseGenericBtn) {
+  surpriseGenericBtn.addEventListener('click', () => {
+    surpriseUseGeneric = true;
+    openSurprise();
+  });
+}
 if (surpriseOverlay) {
   surpriseOverlay.addEventListener('click', (e) => {
     if (e.target === surpriseOverlay) openSurprise();
