@@ -208,7 +208,7 @@ test('Version 2.0 PWA: manifest, icons and a page-only service worker ship', () 
   ['new-year.html', 'new-year.css', 'new-year.js', 'vendor/qrcode-generator.js'].forEach((file) =>
     assert.ok(sw.includes(file), 'service worker should cache ' + file),
   );
-  assert.match(sw, /toolkit-new-year-v6/);
+  assert.match(sw, /toolkit-new-year-v7/);
   assert.match(newYearJs, /serviceWorker.*register\('\.\/new-year-sw\.js'\)/s);
 });
 
@@ -348,6 +348,15 @@ test('surprise opening + WhatsApp status maker are wired', () => {
   assert.match(newYearJs, /1080/, 'status artwork is 1080 wide');
   assert.match(newYearCss, /\.surprise-overlay/);
   assert.equal((newYearJs.match(/surpriseTitle:/g) || []).length, 2, 'surprise strings exist in both dictionaries');
+});
+
+test('status links open a name-your-own surprise for every viewer', () => {
+  assert.match(newYearHtml, /id="surpriseNameInput"/);
+  assert.match(newYearJs, /&status=1/, 'status caption link carries status mode');
+  assert.match(newYearJs, /surpriseStatusMode/, 'viewer-name branch exists');
+  assert.match(newYearJs, /surpriseNameInput\.value/, 'typed name drives the greeting');
+  assert.equal((newYearJs.match(/surpriseTitleStatus:/g) || []).length, 2, 'status strings in both dictionaries');
+  assert.match(newYearCss, /\.surprise-name-input/);
 });
 
 test('the design toolkit lists 16 resources with real outbound links', () => {

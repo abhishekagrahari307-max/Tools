@@ -247,6 +247,10 @@ const I18N = {
     surpriseSub: '{name}, kisi ne tumhare naam ek khaas Happy New Year wish banayi hai!',
     surpriseTap: '🎁 Kholne ke liye tap karein',
     surpriseNote: '🔊 Tap karte hi tumhare naam ki wish aur shayari sunayi degi',
+    surpriseTitleStatus: '🎆 Tumhare naam ki wish!',
+    surpriseSubStatus: 'Apna naam likho — tumhare naam ki khaas Happy New Year wish, shayari aur prarthana sunne ko milegi!',
+    surpriseTapStatus: '✨ Mere Naam Ki Wish Kholein',
+    surpriseNamePh: 'Tumhara naam likho…',
     actStatusText: 'Status Text Copy',
     actStatusImg: 'Status Image Download',
     statusTextCopied: '📋 Status text copy ho gaya — WhatsApp status par paste karein!',
@@ -376,6 +380,10 @@ const I18N = {
     surpriseSub: '{name}, someone made a special Happy New Year wish in your name!',
     surpriseTap: '🎁 Tap to open your surprise',
     surpriseNote: '🔊 Your wish and shayari will be spoken aloud when you tap',
+    surpriseTitleStatus: '🎆 A wish in your name!',
+    surpriseSubStatus: 'Type your name — your special Happy New Year wish, shayari and prayer awaits!',
+    surpriseTapStatus: '✨ Open My Name Wish',
+    surpriseNamePh: 'Type your name…',
     actStatusText: 'Copy Status Text',
     actStatusImg: 'Download Status Image',
     statusTextCopied: '📋 Status text copied — paste it on your WhatsApp status!',
@@ -563,6 +571,7 @@ const surpriseOverlay = $('surpriseOverlay');
 const surpriseTitleEl = $('surpriseTitle');
 const surpriseSubEl = $('surpriseSub');
 const surpriseOpenBtn = $('surpriseOpenBtn');
+const surpriseNameInput = $('surpriseNameInput');
 const countdownLabel = $('countdownLabel');
 const cdD = $('cdD');
 const cdH = $('cdH');
@@ -1228,7 +1237,7 @@ function getBaseUrl() {
   return window.location.origin + window.location.pathname;
 }
 function buildStatusText() {
-  const link = buildShareUrl().url;
+  const link = `${buildShareUrl().url}&status=1`;
   const heading = getCardTexts().banner || t('greetingPrefix');
   if (state.lang === 'en') {
     return `${heading}\nTap the link — a special wish with your name, a shayari and a prayer is waiting for you! 👇\n${link}`;
@@ -2541,22 +2550,44 @@ if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) 
 
 // ====== SURPRISE OPENING (personalised status / WhatsApp links) ======
 let surprisePending = false;
+let surpriseStatusMode = false;
 function maybeShowSurprise() {
-  if (!surpriseOverlay || !urlReceiver) return;
+  if (!surpriseOverlay) return;
+  const statusMode = new URLSearchParams(window.location.search).get('status') === '1';
+  if (!urlReceiver && !statusMode) return;
   surprisePending = true;
-  const name = state.receiverName || urlReceiver;
-  if (surpriseTitleEl) surpriseTitleEl.textContent = fill(t('surpriseTitle'), { name });
-  if (surpriseSubEl) surpriseSubEl.textContent = fill(t('surpriseSub'), { name });
-  if (surpriseOpenBtn) {
-    surpriseOpenBtn.textContent = t('surpriseTap');
-    iconizeButtons();
+  surpriseStatusMode = statusMode && !urlReceiver;
+  if (surpriseStatusMode) {
+    // Shared from a WhatsApp status: the viewer types their own name and
+    // gets the wish in their name.
+    if (surpriseTitleEl) surpriseTitleEl.textContent = t('surpriseTitleStatus');
+    if (surpriseSubEl) surpriseSubEl.textContent = t('surpriseSubStatus');
+    if (surpriseNameInput) {
+      surpriseNameInput.placeholder = t('surpriseNamePh');
+      surpriseNameInput.classList.remove('hidden');
+    }
+    if (surpriseOpenBtn) surpriseOpenBtn.textContent = t('surpriseTapStatus');
+  } else {
+    const name = state.receiverName || urlReceiver;
+    if (surpriseTitleEl) surpriseTitleEl.textContent = fill(t('surpriseTitle'), { name });
+    if (surpriseSubEl) surpriseSubEl.textContent = fill(t('surpriseSub'), { name });
+    if (surpriseNameInput) surpriseNameInput.classList.add('hidden');
+    if (surpriseOpenBtn) surpriseOpenBtn.textContent = t('surpriseTap');
   }
+  if (surpriseOpenBtn) iconizeButtons();
   surpriseOverlay.classList.remove('hidden');
+  if (surpriseStatusMode && surpriseNameInput) {
+    try { surpriseNameInput.focus({ preventScroll: true }); } catch (e) {}
+  }
 }
 function openSurprise() {
   if (!surprisePending) return;
   surprisePending = false;
   surpriseOverlay.classList.add('hidden');
+  if (surpriseStatusMode) {
+    const name = (surpriseNameInput && surpriseNameInput.value.trim()) || t('dearFriend');
+    revealWish(name);
+  }
   launchGrandCelebration();
   // Reuse the voice button so the spoken wish matches the card exactly:
   // greeting title + receiver name, personalised shayari, custom message.
@@ -2573,6 +2604,10 @@ if (surpriseOverlay) {
 }
 document.addEventListener('keydown', (e) => {
   if (!surprisePending) return;
+  if (e.target === surpriseNameInput) {
+    if (e.key === 'Enter') openSurprise();
+    return;
+  }
   const tag = (e.target && e.target.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (e.key === 'Enter' || e.key === ' ') openSurprise();
@@ -2590,4 +2625,5 @@ if (isAdminMode) {
   maybeShowSurprise();
 } else {
   showCard(entryCard);
+  maybeShowSurprise();
 }
