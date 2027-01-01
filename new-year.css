@@ -12,12 +12,12 @@
 
 /* ---------- Themes (10) ---------- */
 body[data-theme='midnight'] {
-  --bg1: #1f144d; --bg2: #0b0920; --bg3: #040310;
-  --accent: #ffd86f; --accent2: #fc6262; --accent-soft: rgba(255, 215, 110, 0.16);
-  --text: #ffffff; --muted: #d8d4f2;
-  --card-bg: rgba(255, 255, 255, 0.08); --card-border: rgba(255, 215, 110, 0.35);
-  --input-bg: rgba(10, 8, 30, 0.68); --input-text: #ffffff;
-  --panel-box-bg: rgba(0, 0, 0, 0.3); --divider: rgba(255, 255, 255, 0.14);
+  --bg1: #101b3c; --bg2: #0a1226; --bg3: #04070f;
+  --accent: #f6d488; --accent2: #e0aa4e; --accent-soft: rgba(246, 212, 136, 0.16);
+  --text: #ffffff; --muted: #c9d2e8;
+  --card-bg: rgba(255, 255, 255, 0.07); --card-border: rgba(246, 212, 136, 0.35);
+  --input-bg: rgba(8, 12, 30, 0.68); --input-text: #ffffff;
+  --panel-box-bg: rgba(0, 0, 0, 0.32); --divider: rgba(255, 255, 255, 0.14);
 }
 body[data-theme='royal'] {
   --bg1: #4c1d95; --bg2: #2a0a4a; --bg3: #150329;
@@ -1566,5 +1566,496 @@ body.celebrating #fxCanvas {
   }
   .magnetic {
     transition: none !important;
+  }
+}
+
+/* ================= Version 4.0 premium redesign ================= */
+
+/* Wider stage + canvas above the glow layers, below content */
+.container {
+  max-width: 580px;
+}
+#fxCanvas {
+  z-index: 1;
+}
+html {
+  scroll-padding-top: 104px;
+}
+#top,
+#entryCard,
+#wishCard,
+#bulkCard,
+.section-panel {
+  scroll-margin-top: 104px;
+}
+
+/* Cinematic nebula glows drifting behind the particle canvas */
+.bg-glow {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(6px);
+}
+.bg-glow.g1 {
+  width: 54vmax;
+  height: 54vmax;
+  top: -24vmax;
+  left: -15vmax;
+  background: radial-gradient(circle, var(--accent-soft), transparent 65%);
+  animation: glowDrift 16s ease-in-out infinite alternate;
+}
+.bg-glow.g2 {
+  width: 48vmax;
+  height: 48vmax;
+  bottom: -22vmax;
+  right: -13vmax;
+  background: radial-gradient(circle, var(--accent-soft), transparent 65%);
+  animation: glowDrift 21s ease-in-out infinite alternate-reverse;
+}
+@keyframes glowDrift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(4vmax, 3vmax) scale(1.12);
+  }
+}
+
+/* Floating 3D ornaments around the hero */
+.hero {
+  position: relative;
+}
+.hero > *:not(.float-orn) {
+  position: relative;
+  z-index: 1;
+}
+.float-orn {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  animation: floatY 5.5s ease-in-out infinite alternate;
+}
+.float-orn.fo1 {
+  top: 4px;
+  left: 1%;
+  font-size: 30px;
+}
+.float-orn.fo2 {
+  top: 12px;
+  right: 3%;
+  font-size: 24px;
+  animation-duration: 4.5s;
+  animation-delay: 0.6s;
+}
+.float-orn.fo3 {
+  top: 46%;
+  left: -2px;
+  font-size: 21px;
+  opacity: 0.85;
+  animation-duration: 6.5s;
+  animation-delay: 1.1s;
+}
+.float-orn.fo4 {
+  top: 42%;
+  right: 1%;
+  font-size: 25px;
+  animation-duration: 5s;
+  animation-delay: 0.3s;
+}
+.float-orn.fo5 {
+  top: -8px;
+  left: 47%;
+  font-size: 17px;
+  opacity: 0.7;
+  animation-duration: 4s;
+  animation-delay: 0.9s;
+}
+@keyframes floatY {
+  from {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+  to {
+    transform: translateY(10px) rotate(4deg);
+  }
+}
+
+/* Premium typography (system serif stacks — page stays fully offline) */
+.hero h1,
+.section-title,
+#entryCard h2,
+.cd-label {
+  font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.3px;
+}
+#wishCard[data-font='modern'] .receiver-name {
+  font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+}
+
+/* Animated champagne gradient ring on every panel */
+.panel {
+  position: relative;
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    130deg,
+    var(--accent),
+    transparent 35%,
+    var(--accent2) 55%,
+    transparent 75%,
+    var(--accent)
+  );
+  background-size: 220% 220%;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.55;
+  pointer-events: none;
+  animation: gradShift 7s ease-in-out infinite alternate;
+}
+@keyframes gradShift {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+/* Entry card: tighter, more balanced proportions */
+#entryCard {
+  padding: 22px 18px;
+}
+#entryCard h2 {
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+
+/* Navigation: never clip labels; soft fade where the row scrolls */
+.premium-nav {
+  max-width: 100%;
+}
+.nav-links-premium {
+  min-width: 0;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 16px,
+    #000 calc(100% - 16px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 16px,
+    #000 calc(100% - 16px),
+    transparent
+  );
+}
+.nav-links-premium a:focus-visible,
+.btn:focus-visible,
+.action-tile:focus-visible,
+.chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Buttons: extended transitions + gold shine sweep */
+.btn {
+  position: relative;
+  transition:
+    transform 0.18s,
+    opacity 0.18s,
+    box-shadow 0.22s,
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.btn-gold {
+  overflow: hidden;
+}
+.btn-gold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 60%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+}
+.btn-gold:hover::after {
+  transform: translateX(120%);
+}
+
+/* Download progress sweep (busy state) — after the shine rules on purpose */
+.btn.is-busy::after,
+.action-tile.is-busy::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: btnProgress 1.1s linear infinite;
+  pointer-events: none;
+}
+@keyframes btnProgress {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+.action-tile {
+  position: relative;
+}
+
+/* Share-center tile icons: meaningful micro-interactions */
+.tile-icon {
+  display: inline-block;
+  transition: transform 0.22s ease;
+}
+.action-tile:hover .tile-icon {
+  transform: translateY(-2px) scale(1.12);
+}
+.act-whatsapp:hover .tile-icon {
+  animation: iconFloat 0.6s ease;
+}
+.act-print:hover .tile-icon {
+  animation: docWiggle 0.5s ease;
+}
+.act-reset:hover .tile-icon {
+  animation: iconSpin 0.6s ease;
+}
+.act-copy-link:hover .tile-icon,
+.act-download-qr:hover .tile-icon,
+.act-download-png:hover .tile-icon,
+.act-flip:hover .tile-icon {
+  animation: iconPop 0.45s ease;
+}
+@keyframes iconFloat {
+  0% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-5px);
+  }
+  100% {
+    transform: translateY(-2px) scale(1.12);
+  }
+}
+@keyframes docWiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-6deg) scale(1.1);
+  }
+  65% {
+    transform: rotate(5deg) scale(1.1);
+  }
+}
+@keyframes iconSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes iconPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1.12);
+  }
+}
+
+/* Music equalizer bars */
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.eq i {
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleY(0.3);
+  transform-origin: bottom;
+}
+.music-toggle-btn.playing .eq i {
+  animation: eqBounce 0.8s ease-in-out infinite alternate;
+}
+.music-toggle-btn.playing .eq i:nth-child(2) {
+  animation-delay: 0.15s;
+  animation-duration: 0.65s;
+}
+.music-toggle-btn.playing .eq i:nth-child(3) {
+  animation-delay: 0.3s;
+  animation-duration: 0.95s;
+}
+.music-toggle-btn.playing .eq i:nth-child(4) {
+  animation-delay: 0.45s;
+  animation-duration: 0.7s;
+}
+@keyframes eqBounce {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Generated wish: rolling text reveal */
+.roll-in {
+  animation: rollIn 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes rollIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Bulk results: staggered reveal (delay set inline from JS) */
+.bulk-item {
+  animation: bulkIn 0.45s ease both;
+}
+@keyframes bulkIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Photo applied: soft focus-in (opacity/filter only, parallax-safe) */
+.photo-frame:not(.hidden) .card-photo {
+  animation: photoIn 0.65s ease both;
+}
+.photo-thumb:not(.hidden) {
+  animation: photoIn 0.65s ease both;
+}
+@keyframes photoIn {
+  from {
+    opacity: 0;
+    filter: blur(6px) brightness(1.15);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0) brightness(1);
+  }
+}
+
+/* Compact screens: two-row nav (nothing clips), roomier sections */
+@media (max-width: 640px) {
+  .premium-nav {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 20px;
+    padding: 10px 12px 8px;
+    gap: 4px;
+  }
+  .nav-brand {
+    justify-content: center;
+  }
+  .nav-links-premium {
+    width: 100%;
+    padding: 2px 2px 4px;
+  }
+  html {
+    scroll-padding-top: 148px;
+  }
+  #top,
+  #entryCard,
+  #wishCard,
+  #bulkCard,
+  .section-panel {
+    scroll-margin-top: 148px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 10vw, 44px);
+  }
+  .panel {
+    padding: 18px 14px;
+  }
+  .hero-actions .btn {
+    flex-basis: 44%;
+  }
+  .float-orn.fo3,
+  .float-orn.fo4 {
+    display: none;
+  }
+}
+
+/* Print: decorations never print */
+@media print {
+  .bg-glow,
+  .float-orn {
+    display: none !important;
+  }
+}
+
+/* Reduced motion: stop the whole V4 layer too */
+@media (prefers-reduced-motion: reduce) {
+  .bg-glow,
+  .float-orn,
+  .panel::before,
+  .eq i,
+  .roll-in,
+  .bulk-item,
+  .photo-frame:not(.hidden) .card-photo,
+  .photo-thumb:not(.hidden),
+  .btn.is-busy::after,
+  .action-tile.is-busy::after,
+  .act-whatsapp:hover .tile-icon,
+  .act-print:hover .tile-icon,
+  .act-reset:hover .tile-icon,
+  .act-copy-link:hover .tile-icon,
+  .act-download-qr:hover .tile-icon,
+  .act-download-png:hover .tile-icon,
+  .act-flip:hover .tile-icon,
+  .btn-gold::after {
+    animation: none !important;
   }
 }
