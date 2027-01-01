@@ -1256,7 +1256,8 @@ function getBaseUrl() {
 }
 function buildStatusText() {
   const link = `${buildShareUrl().url}&status=1`;
-  const heading = getCardTexts().banner || t('greetingPrefix');
+  const texts = getCardTexts();
+  const heading = state.festival ? texts.banner : `${texts.emoji} ${texts.title} ${CONFIG.year}!`;
   if (state.lang === 'en') {
     return `${heading}\nTap the link — a special wish with your name, a shayari and a prayer is waiting for you! 👇\n${link}`;
   }
