@@ -1,12 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Happy New Year 2027 - Aapke Liye Ek Khaas Surprise!</title>
     <meta
       name="description"
-      content="Click karke dekhiye aapke naam ka special Happy New Year 2027 wish!"
+      content="Click karke dekhiye aapke naam ka special Happy New Year 2027 wish! 3D flip card, Hindi-English shayari, themes, QR code, PNG download aur bulk personalized WhatsApp links — bina sign-up, bilkul free."
+    />
+    <meta name="robots" content="index, follow" />
+    <link
+      rel="canonical"
+      href="https://abhishekagrahari307-max.github.io/Tools/new-year.html"
     />
     <!-- WhatsApp & Social Link Preview Tags -->
     <meta property="og:title" content="✨ Aapke liye ek khaas New Year 2027 Surprise hai! ✨" />
@@ -25,844 +30,346 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Happy New Year 2027 — aapke liye ek khaas surprise" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="✨ Happy New Year 2027 — Aapke Liye Ek Khaas Surprise! ✨" />
+    <meta
+      name="twitter:description"
+      content="Click karke dekhiye aapke naam ka special Happy New Year 2027 wish!"
+    />
     <meta
       name="twitter:image"
       content="https://abhishekagrahari307-max.github.io/Tools/new-year-preview.jpg"
     />
     <meta name="theme-color" content="#0b0920" />
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      }
-      body {
-        min-height: 100vh;
-        background: radial-gradient(circle at top, #1f144d 0%, #0b0920 60%, #040310 100%);
-        color: #ffffff;
-        overflow-x: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 20px 16px;
-      }
-      #fxCanvas {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 0;
-        pointer-events: none;
-      }
-      .container {
-        position: relative;
-        z-index: 2;
-        width: 100%;
-        max-width: 460px;
-        text-align: center;
-      }
-      .card {
-        background: rgba(255, 255, 255, 0.08);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 215, 110, 0.35);
-        border-radius: 24px;
-        padding: 28px 20px;
-        box-shadow:
-          0 20px 55px rgba(0, 0, 0, 0.55),
-          0 0 32px rgba(255, 200, 60, 0.14);
-        animation: fadeUp 0.65s ease forwards;
-      }
-      .hidden {
-        display: none !important;
-      }
-      .gift-icon {
-        font-size: 62px;
-        display: inline-block;
-        margin-bottom: 10px;
-        animation: bounce 1.8s infinite;
-      }
-      h1,
-      h2 {
-        background: linear-gradient(90deg, #ffe27a, #ffb347, #fff1a8);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-      }
-      h1 {
-        font-size: 25px;
-        line-height: 1.3;
-        margin-bottom: 10px;
-      }
-      h2 {
-        font-size: 21px;
-        margin-bottom: 8px;
-      }
-      .subtext {
-        font-size: 14px;
-        color: #d8d4f2;
-        line-height: 1.5;
-        margin-bottom: 20px;
-      }
-      .input-box,
-      .textarea-box {
-        width: 100%;
-        padding: 13px 15px;
-        border-radius: 14px;
-        border: 1.5px solid rgba(255, 215, 110, 0.42);
-        background: rgba(10, 8, 30, 0.68);
-        color: #fff;
-        font-size: 15px;
-        outline: none;
-        margin-bottom: 12px;
-        transition:
-          border-color 0.25s,
-          box-shadow 0.25s;
-      }
-      .input-box {
-        text-align: center;
-      }
-      .textarea-box {
-        text-align: left;
-        min-height: 110px;
-        resize: vertical;
-        line-height: 1.5;
-      }
-      .input-box:focus,
-      .textarea-box:focus {
-        border-color: #ffd55e;
-        box-shadow: 0 0 14px rgba(255, 213, 94, 0.35);
-      }
-      .btn {
-        width: 100%;
-        padding: 13px 16px;
-        border: none;
-        border-radius: 14px;
-        font-size: 15.5px;
-        font-weight: 700;
-        cursor: pointer;
-        transition:
-          transform 0.18s,
-          opacity 0.18s;
-      }
-      .btn:active {
-        transform: scale(0.97);
-      }
-      .btn-gold {
-        background: linear-gradient(135deg, #ffd86f 0%, #fc6262 100%);
-        color: #160c1f;
-        box-shadow: 0 8px 20px rgba(252, 98, 98, 0.35);
-      }
-      .btn-whatsapp {
-        background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
-        color: #ffffff;
-        box-shadow: 0 8px 20px rgba(37, 211, 102, 0.3);
-        margin-top: 8px;
-      }
-      .btn-outline {
-        background: rgba(255, 255, 255, 0.04);
-        color: #ffe27a;
-        border: 1px solid rgba(255, 226, 122, 0.42);
-        margin-top: 8px;
-        font-size: 13.5px;
-        padding: 10px 14px;
-      }
-      .btn-row {
-        display: flex;
-        gap: 8px;
-        margin-bottom: 14px;
-      }
-      .btn-row .btn {
-        margin-top: 0;
-        font-size: 13px;
-        padding: 9px 10px;
-      }
-      .link-btn {
-        display: inline-block;
-        margin-top: 14px;
-        color: #b7b1df;
-        font-size: 13px;
-        text-decoration: underline;
-        cursor: pointer;
-        background: none;
-        border: none;
-      }
-      .badge {
-        display: inline-block;
-        padding: 5px 14px;
-        border-radius: 999px;
-        background: rgba(255, 215, 110, 0.16);
-        border: 1px solid rgba(255, 215, 110, 0.4);
-        color: #ffe27a;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.6px;
-        margin-bottom: 12px;
-      }
-      .receiver-name {
-        font-size: 28px;
-        font-weight: 800;
-        color: #ffffff;
-        text-shadow: 0 0 18px rgba(255, 215, 110, 0.65);
-        margin: 4px 0;
-        word-break: break-word;
-      }
-      .year-banner {
-        font-size: 54px;
-        font-weight: 900;
-        letter-spacing: 3px;
-        margin: 4px 0 14px;
-        background: linear-gradient(180deg, #fff6c9 0%, #ffc947 55%, #ff7b54 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        filter: drop-shadow(0 6px 16px rgba(255, 175, 64, 0.45));
-        animation: glowPulse 2.2s ease-in-out infinite;
-      }
-      .shayari-box {
-        background: rgba(0, 0, 0, 0.3);
-        border-left: 3px solid #ffd55e;
-        border-radius: 14px;
-        padding: 15px;
-        font-size: 14.5px;
-        line-height: 1.7;
-        color: #f4f1ff;
-        margin-bottom: 12px;
-        text-align: left;
-      }
-      .sender-line {
-        font-size: 14px;
-        color: #d6cff7;
-        margin-bottom: 16px;
-      }
-      .sender-line strong {
-        color: #ffe27a;
-        font-size: 16px;
-      }
-      .divider {
-        height: 1px;
-        background: rgba(255, 255, 255, 0.14);
-        margin: 16px 0;
-      }
-      .share-title {
-        font-size: 13.5px;
-        color: #ffe27a;
-        margin-bottom: 10px;
-        font-weight: 600;
-      }
-      /* Bulk Link Generator List */
-      .bulk-list {
-        margin-top: 14px;
-        max-height: 290px;
-        overflow-y: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-        text-align: left;
-      }
-      .bulk-item {
-        background: rgba(0, 0, 0, 0.32);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 12px;
-        padding: 10px 12px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      .bulk-name {
-        font-weight: 700;
-        font-size: 14px;
-        color: #fff;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        max-width: 150px;
-      }
-      .bulk-actions {
-        display: flex;
-        gap: 6px;
-        flex-shrink: 0;
-      }
-      .mini-btn {
-        border: none;
-        border-radius: 8px;
-        padding: 6px 10px;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .mini-wa {
-        background: #25d366;
-        color: #062111;
-      }
-      .mini-copy {
-        background: rgba(255, 226, 122, 0.18);
-        color: #ffe27a;
-        border: 1px solid rgba(255, 226, 122, 0.35);
-      }
-      .toast {
-        position: fixed;
-        bottom: 22px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: #1c1938;
-        border: 1px solid #ffd55e;
-        color: #fff;
-        padding: 10px 18px;
-        border-radius: 999px;
-        font-size: 13px;
-        z-index: 20;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.25s;
-        white-space: nowrap;
-      }
-      .toast.show {
-        opacity: 1;
-      }
-      .home-link {
-        display: inline-block;
-        margin-top: 16px;
-        color: rgba(216, 212, 242, 0.65);
-        font-size: 12.5px;
-        text-decoration: none;
-      }
-      .home-link:hover {
-        color: #ffe27a;
-        text-decoration: underline;
-      }
-      @keyframes fadeUp {
-        from {
-          opacity: 0;
-          transform: translateY(18px);
+    <link rel="manifest" href="./new-year.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./new-year-icon-192.png" />
+    <link rel="apple-touch-icon" href="./new-year-icon-512.png" />
+    <link rel="stylesheet" href="./new-year.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "Happy New Year 2027 — Aapke Liye Ek Khaas Surprise",
+        "url": "https://abhishekagrahari307-max.github.io/Tools/new-year.html",
+        "description": "Personalised Happy New Year 2027 greeting card with shayari, fireworks, themes, QR code and bulk WhatsApp links.",
+        "inLanguage": ["hi", "en"],
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "ToolKit Pro",
+          "url": "https://abhishekagrahari307-max.github.io/Tools/"
         }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-      @keyframes bounce {
-        0%,
-        100% {
-          transform: translateY(0) scale(1);
-        }
-        50% {
-          transform: translateY(-9px) scale(1.06);
-        }
-      }
-      @keyframes glowPulse {
-        0%,
-        100% {
-          transform: scale(1);
-        }
-        50% {
-          transform: scale(1.04);
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .gift-icon,
-        .year-banner {
-          animation: none;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <canvas id="fxCanvas"></canvas>
-
-    <div class="container">
-      <!-- 1. Entry Screen -->
-      <div id="entryCard" class="card">
-        <div class="gift-icon">🎁</div>
-        <h1>Aapke Liye Ek Khaas Surprise Hai!</h1>
-        <p class="subtext">
-          <strong id="entrySenderText">Abhishek</strong> ne aapko ek special New Year card bheja
-          hai. Apna naam likhein aur surprise kholein!
-        </p>
-        <input
-          type="text"
-          id="viewerNameInput"
-          class="input-box"
-          placeholder="Yahan apna naam likhein..."
-          maxlength="30"
-          autocomplete="name"
-          aria-label="Apna naam"
-        />
-        <button id="openWishBtn" class="btn btn-gold">✨ Apna Wish Dekhein</button>
-        <button id="skipBtn" class="link-btn">Bina naam dale dekhein</button>
-      </div>
-
-      <!-- 2. Wish Card Screen -->
-      <div id="wishCard" class="card hidden">
-        <div class="badge">✨ HAPPY NEW YEAR ✨</div>
-        <div class="receiver-name" id="receiverDisplay">Dear Friend</div>
-        <div class="year-banner" id="yearDisplay">2027</div>
-
-        <div class="shayari-box" id="shayariText"></div>
-
-        <div class="btn-row">
-          <button id="nextShayariBtn" class="btn btn-outline">🔄 Nayi Shayari</button>
-          <button id="celebrateBtn" class="btn btn-outline">🎆 Fireworks + Confetti</button>
-        </div>
-
-        <p class="sender-line">
-          Dil se shubhkamnayein — <strong id="senderDisplay">Abhishek</strong> ki taraf se ❤️
-        </p>
-
-        <div class="divider"></div>
-
-        <p class="share-title">Apne naam se WhatsApp par wish share karein 👇</p>
-        <input
-          type="text"
-          id="customSenderInput"
-          class="input-box"
-          placeholder="Apna naam yahan likhein..."
-          maxlength="30"
-          aria-label="Aapka naam (sender)"
-        />
-        <button id="whatsappShareBtn" class="btn btn-whatsapp">
-          📲 WhatsApp par Share Karein
-        </button>
-        <button id="copyLinkBtn" class="btn btn-outline">🔗 Status ke liye Link Copy Karein</button>
-        <button id="openBulkBtn" class="link-btn">
-          🛠️ Doston ke liye Bulk Personalized Links Banayein
-        </button>
-      </div>
-
-      <!-- 3. Bulk Personalized Link Generator (Admin Tool) -->
-      <div id="bulkCard" class="card hidden">
-        <div class="badge">🛠️ BULK WISH GENERATOR</div>
-        <h2>Sabke Naam Ke Alag Links</h2>
-        <p class="subtext">
-          Har line mein (ya comma laga kar) doston ke naam likhein — sabke liye seedha
-          <strong>?to=Name</strong> link ban jayega.
-        </p>
-
-        <input
-          type="text"
-          id="bulkSenderInput"
-          class="input-box"
-          placeholder="Aapka Naam (Sender)"
-          maxlength="30"
-          aria-label="Aapka naam (sender)"
-        />
-        <textarea
-          id="bulkNamesInput"
-          class="textarea-box"
-          placeholder="Example:&#10;Rahul&#10;Aman&#10;Priya&#10;Papa&#10;Didi"
-          aria-label="Doston ke naam, har line mein ek"
-        ></textarea>
-
-        <button id="generateBulkBtn" class="btn btn-gold">⚡ Links Generate Karein</button>
-        <button id="copyAllBulkBtn" class="btn btn-outline hidden">
-          📋 Saare Links Ek Saath Copy Karein
-        </button>
-
-        <div id="bulkList" class="bulk-list"></div>
-
-        <button id="backToWishBtn" class="link-btn">← Wapas Wish Card par Jayein</button>
-      </div>
-
-      <a class="home-link" href="./index.html">← ToolKit Pro home</a>
-    </div>
-
-    <div id="toast" class="toast" role="status" aria-live="polite">Copied!</div>
-
-    <script>
-      // ====== CONFIG ======
-      const CONFIG = {
-        year: '2027',
-        defaultSender: 'Abhishek',
-      };
-
-      const SHAYARIS = [
-        'Naya saal aaye banke ujala,<br/>Khul jaye aapki kismat ka taala,<br/>Hamesha aap par rahe upar wale ki meharbani,<br/>Khushiyon se bhar jaye aapki har kahani! 🎆',
-        'Beet gaya jo saal bhool jayein,<br/>Is naye saal ko gale lagayein,<br/>Karte hain dua hum rab se sar jhuka ke,<br/>Is saal aapke saare sapne poore ho jayein! ✨',
-        'Har subah laye nayi ummeed,<br/>Har shaam laye sukoon aur khushi,<br/>2027 aapki zindagi mein itni kamyabi laye,<br/>Ki har din lage ek naye tyohar jaisa! 🌟',
-        'Gul ne gulshan se gulfaam bheja hai,<br/>Sitaron ne aasman se salaam bheja hai,<br/>Mubarak ho aapko yeh Naya Saal,<br/>Humne advance mein yeh paigaam bheja hai! 🎊',
-        'Naye rang hon, nayi umangein hon,<br/>Aankhon mein ullas naya,<br/>Nayi gagan ko chhoone ka man mein,<br/>Ho vishwas naya — Happy New Year! 🚀',
-        'Khushiyon ki bahaar aaye,<br/>Jeevan mein naya nikhaar aaye,<br/>Har kadam par mile aapko safalta,<br/>Aisa suhana aapka yeh Naya Saal aaye! 🎇',
-      ];
-
-      const params = new URLSearchParams(window.location.search);
-      const urlReceiver = (params.get('to') || params.get('name') || '').trim();
-      const urlSender = (params.get('from') || '').trim();
-      const isAdminMode = params.get('admin') === '1';
-
-      const senderName = urlSender || CONFIG.defaultSender;
-      let currentShayariIdx = Math.floor(Math.random() * SHAYARIS.length);
-      let generatedBulkRows = [];
-
-      // DOM refs
-      const entryCard = document.getElementById('entryCard');
-      const wishCard = document.getElementById('wishCard');
-      const bulkCard = document.getElementById('bulkCard');
-      const entrySenderText = document.getElementById('entrySenderText');
-      const viewerNameInput = document.getElementById('viewerNameInput');
-      const openWishBtn = document.getElementById('openWishBtn');
-      const skipBtn = document.getElementById('skipBtn');
-      const receiverDisplay = document.getElementById('receiverDisplay');
-      const yearDisplay = document.getElementById('yearDisplay');
-      const shayariText = document.getElementById('shayariText');
-      const nextShayariBtn = document.getElementById('nextShayariBtn');
-      const celebrateBtn = document.getElementById('celebrateBtn');
-      const senderDisplay = document.getElementById('senderDisplay');
-      const customSenderInput = document.getElementById('customSenderInput');
-      const whatsappShareBtn = document.getElementById('whatsappShareBtn');
-      const copyLinkBtn = document.getElementById('copyLinkBtn');
-      const openBulkBtn = document.getElementById('openBulkBtn');
-      const bulkSenderInput = document.getElementById('bulkSenderInput');
-      const bulkNamesInput = document.getElementById('bulkNamesInput');
-      const generateBulkBtn = document.getElementById('generateBulkBtn');
-      const copyAllBulkBtn = document.getElementById('copyAllBulkBtn');
-      const bulkList = document.getElementById('bulkList');
-      const backToWishBtn = document.getElementById('backToWishBtn');
-      const toast = document.getElementById('toast');
-
-      // Initial UI setup
-      document.title = `Happy New Year ${CONFIG.year} - Special Wish`;
-      yearDisplay.textContent = CONFIG.year;
-      entrySenderText.textContent = senderName;
-      senderDisplay.textContent = senderName;
-      bulkSenderInput.value = senderName;
-      shayariText.innerHTML = SHAYARIS[currentShayariIdx];
-
-      function showToast(msg) {
-        toast.textContent = msg;
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 2300);
-      }
-
-      // Clipboard with a fallback for contexts where the async API is blocked.
-      async function copyText(text) {
-        try {
-          await navigator.clipboard.writeText(text);
-          return true;
-        } catch (e) {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          let ok = false;
-          try {
-            ok = document.execCommand('copy');
-          } catch (err) {}
-          ta.remove();
-          return ok;
-        }
-      }
-
-      function playCelebrationChime() {
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
-          const melody = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-          melody.forEach((freq, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = i === melody.length - 1 ? 'sine' : 'triangle';
-            osc.frequency.value = freq;
-            const start = ctx.currentTime + i * 0.11;
-            gain.gain.setValueAtTime(0.001, start);
-            gain.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
-            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(start);
-            osc.stop(start + 0.6);
-          });
-        } catch (e) {}
-      }
-
-      function showCard(cardToShow) {
-        [entryCard, wishCard, bulkCard].forEach((c) => c.classList.add('hidden'));
-        cardToShow.classList.remove('hidden');
-      }
-
-      function revealWish(name) {
-        const cleanName = name && name.trim() ? name.trim() : 'Mere Pyare Dost';
-        receiverDisplay.textContent = `Happy New Year, ${cleanName}!`;
-        showCard(wishCard);
-        if (name && name.trim()) {
-          try {
-            localStorage.setItem('ny_viewer_name', name.trim());
-          } catch (e) {}
-          customSenderInput.value = name.trim();
-        }
-        launchGrandCelebration();
-      }
-
-      // Routing on load is deferred to the end of this script (see below):
-      // revealWish() fires the celebration, which needs the canvas engine
-      // state declared further down — calling it here hit a TDZ ReferenceError
-      // on direct ?to= links and stopped the rest of the script registering.
-
-      // Events
-      openWishBtn.addEventListener('click', () => {
-        playCelebrationChime();
-        revealWish(viewerNameInput.value);
-      });
-
-      viewerNameInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          playCelebrationChime();
-          revealWish(viewerNameInput.value);
-        }
-      });
-
-      skipBtn.addEventListener('click', () => {
-        playCelebrationChime();
-        revealWish('');
-      });
-
-      nextShayariBtn.addEventListener('click', () => {
-        currentShayariIdx = (currentShayariIdx + 1) % SHAYARIS.length;
-        shayariText.innerHTML = SHAYARIS[currentShayariIdx];
-        spawnConfetti(35);
-      });
-
-      celebrateBtn.addEventListener('click', () => {
-        playCelebrationChime();
-        launchGrandCelebration();
-      });
-
-      function getBaseUrl() {
-        return window.location.origin + window.location.pathname;
-      }
-
-      function buildShareUrl() {
-        const newSender = customSenderInput.value.trim() || senderName;
-        return {
-          sender: newSender,
-          url: `${getBaseUrl()}?from=${encodeURIComponent(newSender)}`,
-        };
-      }
-
-      whatsappShareBtn.addEventListener('click', () => {
-        const { sender, url } = buildShareUrl();
-        const message = `✨ *${sender}* ne aapke liye ek khaas *Happy New Year ${CONFIG.year}* surprise bheja hai! 🎁🎆\n\nApna naam dekhne ke liye niche click karein 👇\n${url}`;
-        window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
-      });
-
-      copyLinkBtn.addEventListener('click', async () => {
-        const { url } = buildShareUrl();
-        if (await copyText(url)) {
-          showToast('Status link copy ho gaya!');
-        } else {
-          showToast('URL bar se link copy kar lein.');
-        }
-      });
-
-      openBulkBtn.addEventListener('click', () => showCard(bulkCard));
-      backToWishBtn.addEventListener('click', () => {
-        if (!receiverDisplay.textContent || receiverDisplay.textContent === 'Dear Friend') {
-          showCard(entryCard);
-        } else {
-          showCard(wishCard);
-        }
-      });
-
-      // ====== BULK LINK GENERATOR LOGIC ======
-      generateBulkBtn.addEventListener('click', () => {
-        const bulkSender = bulkSenderInput.value.trim() || CONFIG.defaultSender;
-        const rawNames = bulkNamesInput.value.split(/[\n,]+/).map((n) => n.trim()).filter(Boolean);
-
-        if (rawNames.length === 0) {
-          showToast('Kam se kam ek dost ka naam likhein!');
-          return;
-        }
-
-        bulkList.innerHTML = '';
-        generatedBulkRows = [];
-
-        rawNames.forEach((friendName) => {
-          const personalUrl = `${getBaseUrl()}?to=${encodeURIComponent(friendName)}&from=${encodeURIComponent(bulkSender)}`;
-          const waText = `✨ *Happy New Year ${CONFIG.year}, ${friendName}!* 🎆\n\n*${bulkSender}* ne aapke naam se ek special surprise card banaya hai, abhi kholein 👇\n${personalUrl}`;
-          generatedBulkRows.push(`${friendName}: ${personalUrl}`);
-
-          const row = document.createElement('div');
-          row.className = 'bulk-item';
-
-          const nameEl = document.createElement('div');
-          nameEl.className = 'bulk-name';
-          nameEl.textContent = friendName;
-
-          const actions = document.createElement('div');
-          actions.className = 'bulk-actions';
-
-          const waBtn = document.createElement('button');
-          waBtn.className = 'mini-btn mini-wa';
-          waBtn.textContent = 'WhatsApp';
-          waBtn.addEventListener('click', () => {
-            window.open(`https://wa.me/?text=${encodeURIComponent(waText)}`, '_blank');
-          });
-
-          const cpBtn = document.createElement('button');
-          cpBtn.className = 'mini-btn mini-copy';
-          cpBtn.textContent = 'Copy';
-          cpBtn.addEventListener('click', async () => {
-            if (await copyText(personalUrl)) {
-              showToast(`${friendName} ka link copy ho gaya!`);
-            } else {
-              showToast('Copy nahi ho paya — link manually copy kar lein.');
-            }
-          });
-
-          actions.appendChild(waBtn);
-          actions.appendChild(cpBtn);
-          row.appendChild(nameEl);
-          row.appendChild(actions);
-          bulkList.appendChild(row);
-        });
-
-        copyAllBulkBtn.classList.remove('hidden');
-        showToast(`${rawNames.length} personalized links ready!`);
-      });
-
-      copyAllBulkBtn.addEventListener('click', async () => {
-        if (!generatedBulkRows.length) return;
-        if (await copyText(generatedBulkRows.join('\n'))) {
-          showToast('Saare links copy ho gaye!');
-        } else {
-          showToast('Copy nahi ho paya — links manually copy kar lein.');
-        }
-      });
-
-      // ====== FIREWORKS + CONFETTI CANVAS ENGINE ======
-      const canvas = document.getElementById('fxCanvas');
-      const ctx = canvas.getContext('2d');
-      let sparks = [];
-      let confetti = [];
-      const palette = ['#ffd86f', '#ff6b6b', '#4ecdc4', '#ff9ff3', '#feca57', '#74b9ff', '#ffffff'];
-
-      function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      }
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
-
-      function createFirework(x, y) {
-        const count = 42;
-        const color = palette[Math.floor(Math.random() * palette.length)];
-        for (let i = 0; i < count; i++) {
-          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.18;
-          const speed = Math.random() * 4.8 + 1.5;
-          sparks.push({
-            x,
-            y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            alpha: 1,
-            decay: Math.random() * 0.017 + 0.011,
-            color,
-            size: Math.random() * 2.5 + 1.4,
-          });
-        }
-      }
-
-      function spawnConfetti(amount = 65) {
-        for (let i = 0; i < amount; i++) {
-          confetti.push({
-            x: Math.random() * canvas.width,
-            y: -15 - Math.random() * 120,
-            vx: (Math.random() - 0.5) * 2.5,
-            vy: Math.random() * 2.6 + 1.8,
-            w: Math.random() * 8 + 5,
-            h: Math.random() * 5 + 3,
-            rot: Math.random() * Math.PI * 2,
-            rotSpeed: (Math.random() - 0.5) * 0.15,
-            color: palette[Math.floor(Math.random() * palette.length)],
-            alpha: 1,
-          });
-        }
-      }
-
-      function launchGrandCelebration() {
-        spawnConfetti(80);
-        for (let i = 0; i < 5; i++) {
-          setTimeout(() => {
-            createFirework(
-              Math.random() * canvas.width * 0.8 + canvas.width * 0.1,
-              Math.random() * canvas.height * 0.45 + canvas.height * 0.08,
-            );
-          }, i * 240);
-        }
-      }
-
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!reducedMotion) {
-        setInterval(() => {
-          createFirework(
-            Math.random() * canvas.width * 0.8 + canvas.width * 0.1,
-            Math.random() * canvas.height * 0.5 + canvas.height * 0.08,
-          );
-        }, 1150);
-      }
-
-      function animate() {
-        // Fade previous frame toward transparent (instead of painting over the
-        // page gradient) so firework trails persist but the CSS backdrop shows.
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.globalCompositeOperation = 'source-over';
-
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const p = sparks[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.04;
-          p.alpha -= p.decay;
-          if (p.alpha <= 0) {
-            sparks.splice(i, 1);
-          } else {
-            ctx.globalAlpha = p.alpha;
-            ctx.fillStyle = p.color;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        for (let i = confetti.length - 1; i >= 0; i--) {
-          const c = confetti[i];
-          c.x += c.vx;
-          c.y += c.vy;
-          c.rot += c.rotSpeed;
-          if (c.y > canvas.height + 20) {
-            confetti.splice(i, 1);
-          } else {
-            ctx.save();
-            ctx.globalAlpha = c.alpha;
-            ctx.translate(c.x, c.y);
-            ctx.rotate(c.rot);
-            ctx.fillStyle = c.color;
-            ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
-            ctx.restore();
-          }
-        }
-
-        ctx.globalAlpha = 1;
-        requestAnimationFrame(animate);
-      }
-      animate();
-
-      // Routing on load (after the canvas engine above is initialized, so a
-      // direct ?to= link can reveal the wish and celebrate immediately).
-      if (isAdminMode) {
-        showCard(bulkCard);
-      } else if (urlReceiver) {
-        revealWish(urlReceiver);
-      } else {
-        try {
-          const saved = localStorage.getItem('ny_viewer_name');
-          if (saved) viewerNameInput.value = saved;
-        } catch (e) {}
       }
     </script>
+  </head>
+  <body data-theme="midnight">
+    <canvas id="fxCanvas" aria-hidden="true"></canvas>
+    <a class="skip-link" href="#entryCard">⏭️ Skip to card</a>
+
+    <div class="container">
+      <header class="hero no-print">
+        <span class="hero-pill" data-i18n="heroPill">✨ HAPPY NEW YEAR 2027 SPECIAL ✨</span>
+        <h1>
+          <span data-i18n="greetingPrefix">Happy New Year</span>
+          <span class="js-year">2027</span>
+        </h1>
+        <p class="hero-subtitle" data-i18n="heroSub">
+          Apna naam likho, 3D card flip karo, photo lagao, Hindi ya English shayari sunao — aur ek
+          khaas link se sabko wish bhejo.
+        </p>
+        <p class="countdown-label" id="countdownLabel" role="timer">2027 aane mein baaki hai</p>
+        <div class="countdown" aria-hidden="true">
+          <div class="cd-box"><span class="cd-num" id="cdD">00</span><span class="cd-unit" data-i18n="cdDays">Din</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdH">00</span><span class="cd-unit" data-i18n="cdHours">Ghante</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdM">00</span><span class="cd-unit" data-i18n="cdMins">Minute</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdS">00</span><span class="cd-unit" data-i18n="cdSecs">Second</span></div>
+        </div>
+      </header>
+
+      <main>
+        <!-- 1. Entry Screen -->
+        <section id="entryCard" class="card no-print" aria-label="Entry">
+          <div class="gift-icon" aria-hidden="true">🎁</div>
+          <h1 data-i18n="entryTitle">Aapke Liye Ek Khaas Surprise Hai!</h1>
+          <p class="subtext">
+            <strong id="entrySenderText">Abhishek</strong>
+            <span data-i18n="entrySubSuffix"
+              >ne aapko ek special New Year card bheja hai. Apna naam likhein aur surprise
+              kholein!</span
+            >
+          </p>
+          <label class="field-label" for="viewerNameInput" data-i18n="viewerNameLabel"
+            >Aapka naam</label
+          >
+          <input
+            type="text"
+            id="viewerNameInput"
+            class="input-box"
+            placeholder="Yahan apna naam likhein..."
+            maxlength="30"
+            autocomplete="name"
+            aria-label="Apna naam"
+          />
+          <button id="openWishBtn" class="btn btn-gold" data-i18n="openWish">
+            ✨ Apna Wish Dekhein
+          </button>
+          <button id="skipBtn" class="link-btn" data-i18n="skip">Bina naam dale dekhein</button>
+          <noscript>
+            <p class="subtext">Ye greeting JavaScript se banta hai — kripya browser mein JavaScript on karein.</p>
+          </noscript>
+        </section>
+
+        <!-- 2. Wish Card Screen (3D flip + tilt) + Personalize Panel -->
+        <div id="wishCard" class="hidden">
+          <div class="tilt-wrap" id="tiltWrap">
+            <div class="flip-scene">
+              <div class="flip-inner" id="flipInner">
+                <!-- Front face -->
+                <section class="card card-face" aria-label="New Year greeting">
+                  <div class="badge">✨ HAPPY NEW YEAR ✨</div>
+                  <img id="cardPhoto" class="card-photo hidden" alt="" referrerpolicy="no-referrer" />
+                  <h2 class="receiver-name" id="receiverDisplay" tabindex="-1">
+                    Happy New Year, Dear Friend!
+                  </h2>
+                  <div class="year-banner js-year" id="yearDisplay">2027</div>
+
+                  <div class="shayari-box" id="shayariText"></div>
+
+                  <div class="btn-row">
+                    <button id="nextShayariBtn" class="btn btn-outline" data-i18n="nextShayari">
+                      🔄 Nayi Shayari
+                    </button>
+                    <button id="flipBtn" class="btn btn-outline" data-i18n="flipBtn" aria-pressed="false">
+                      🔁 Card Flip Karein
+                    </button>
+                    <button id="celebrateBtn" class="btn btn-outline" data-i18n="celebrate">
+                      🎆 Fireworks + Confetti
+                    </button>
+                  </div>
+
+                  <p class="sender-line">
+                    <span data-i18n="senderPrefix">Dil se shubhkamnayein —</span>
+                    <strong id="senderDisplay">Abhishek</strong>
+                    <span data-i18n="senderSuffix">ki taraf se ❤️</span>
+                  </p>
+                </section>
+
+                <!-- Back face: custom message + QR -->
+                <section class="card card-face card-face-back" aria-label="Custom message">
+                  <h2 data-i18n="backMsgTitle">💌 Aapke Liye Khaas Message</h2>
+                  <p class="custom-msg" id="customMsgDisplay"></p>
+                  <img id="qrImgBack" class="qr-img" alt="QR code for this greeting" />
+                  <p class="qr-caption" data-i18n="qrCaption">
+                    Camera se scan karke ye greeting kholein
+                  </p>
+                  <button id="flipBackBtn" class="btn btn-outline" data-i18n="backFlip" aria-pressed="false">
+                    ← Card ke saamne wapas
+                  </button>
+                </section>
+              </div>
+            </div>
+          </div>
+
+          <!-- Personalize + Share Panel -->
+          <section class="panel no-print" id="personalizePanel" aria-label="Personalize">
+            <h3 data-i18n="personalizeTitle">🎨 Apna Greeting Personalize Karein</h3>
+            <p class="panel-sub" data-i18n="personalizeSub">
+              Naam, theme, message aur photo badlo — card, QR aur share link sab turant update ho
+              jayega.
+            </p>
+
+            <label class="field-label" for="customSenderInput" data-i18n="fromLabel"
+              >Aapka naam (From)</label
+            >
+            <input
+              type="text"
+              id="customSenderInput"
+              class="input-box"
+              placeholder="Apna naam yahan likhein..."
+              maxlength="30"
+              aria-label="Aapka naam (sender)"
+            />
+            <label class="field-label" for="customToInput" data-i18n="toLabel"
+              >Kiske liye? (To — khali chhodo toh viewer apna naam khud likhega)</label
+            >
+            <input
+              type="text"
+              id="customToInput"
+              class="input-box"
+              placeholder="Friend ka naam (optional)"
+              maxlength="30"
+              aria-label="Kiske liye (receiver, optional)"
+            />
+
+            <span class="field-label" data-i18n="langLabel">Bhasha / Language</span>
+            <div class="lang-row">
+              <button id="langHiBtn" class="btn btn-outline" aria-pressed="true">🇮🇳 हिंदी / Hinglish</button>
+              <button id="langEnBtn" class="btn btn-outline" aria-pressed="false">🇬🇧 English</button>
+            </div>
+
+            <span class="field-label" data-i18n="themeLabel">Design Theme (10)</span>
+            <div class="theme-picker" id="themePicker" role="group" aria-label="Greeting themes"></div>
+            <p class="theme-name" id="themeName"></p>
+
+            <label class="field-label" for="customMsgInput" data-i18n="customMsgLabel"
+              >Aapka custom message (card ke peeche dikhega)</label
+            >
+            <textarea
+              id="customMsgInput"
+              class="textarea-box"
+              placeholder="Apna dil se likha message yahan likhein..."
+              maxlength="200"
+              aria-label="Custom message"
+            ></textarea>
+            <p class="char-count" id="msgCharCount">0/200</p>
+
+            <label class="field-label" for="wishToneSelect" data-i18n="wishGenLabel"
+              >Wish Generator — tone chunein</label
+            >
+            <div class="wish-gen-row">
+              <select id="wishToneSelect" class="select-box" aria-label="Wish tone">
+                <option value="heartfelt">💖 Dil Se / Heartfelt</option>
+                <option value="funny">😄 Funny</option>
+                <option value="formal">🎩 Formal</option>
+                <option value="friends">🎉 Doston Wala / Friends</option>
+              </select>
+              <button id="generateWishBtn" class="btn btn-gold" data-i18n="generateWish">
+                ✨ Wish Banayein
+              </button>
+            </div>
+
+            <span class="field-label" data-i18n="photoLabel">Apni photo lagayein (card par dikhegi, PNG mein bhi aayegi)</span>
+            <div class="photo-row">
+              <label class="btn btn-outline" for="photoInput" data-i18n="photoPick">📷 Photo Chunein</label>
+              <button id="removePhotoBtn" class="btn btn-outline hidden" data-i18n="removePhoto">
+                Photo Hatayein
+              </button>
+            </div>
+            <input
+              type="file"
+              id="photoInput"
+              class="file-input-hidden"
+              accept="image/*"
+              aria-label="Photo upload karein"
+            />
+            <p class="note-text hidden" id="localPhotoNote" data-i18n="localPhotoNote">
+              Ye photo is device par hi rahegi — share link mein nahi jayegi. PNG download mein
+              zaroor aayegi.
+            </p>
+
+            <div class="divider"></div>
+            <div class="btn-row">
+              <button id="flipBtnPanel" class="btn btn-outline" data-i18n="flipBtn" aria-pressed="false">
+                🔁 Card Flip Karein
+              </button>
+              <button id="voiceBtn" class="btn btn-outline" aria-pressed="false">
+                🔊 Voice Greeting Sunao
+              </button>
+              <button id="musicBtn" class="btn btn-outline" aria-pressed="false">
+                🎵 Background Music
+              </button>
+            </div>
+            <div class="btn-row">
+              <button id="downloadPngBtn" class="btn btn-gold" data-i18n="downloadPng">
+                ⬇️ Card PNG Download
+              </button>
+              <button id="printBtn" class="btn btn-outline" data-i18n="printBtn">🖨️ Print / PDF</button>
+            </div>
+
+            <div class="divider"></div>
+            <span class="field-label" data-i18n="qrTitle">QR se wish kholein</span>
+            <div class="qr-row">
+              <img id="qrImgPanel" class="qr-img" alt="QR code for this greeting" />
+              <button id="downloadQrBtn" class="btn btn-outline" data-i18n="downloadQr">
+                ⬇️ QR Download
+              </button>
+            </div>
+
+            <div class="divider"></div>
+            <p class="share-title" data-i18n="shareTitle">WhatsApp par share karein 👇</p>
+            <button id="whatsappShareBtn" class="btn btn-whatsapp" data-i18n="whatsappShare">
+              📲 WhatsApp par Share Karein
+            </button>
+            <button id="copyLinkBtn" class="btn btn-outline" data-i18n="copyLink">
+              🔗 Status ke liye Link Copy Karein
+            </button>
+            <button id="openBulkBtn" class="link-btn" data-i18n="openBulk">
+              🛠️ Doston ke liye Bulk Personalized Links Banayein
+            </button>
+            <p class="stats-line" id="statsLine"></p>
+          </section>
+        </div>
+
+        <!-- 3. Bulk Personalized Link Generator (Admin Tool) -->
+        <section id="bulkCard" class="card hidden no-print" aria-label="Bulk generator">
+          <div class="badge">🛠️ BULK WISH GENERATOR</div>
+          <h2 data-i18n="bulkTitle">Sabke Naam Ke Alag Links</h2>
+          <p class="subtext">
+            <span data-i18n="bulkSubPre"
+              >Har line mein (ya comma laga kar) doston ke naam likhein — sabke liye seedha</span
+            >
+            <strong>?to=Name</strong>
+            <span data-i18n="bulkSubSuffix">link ban jayega.</span>
+          </p>
+
+          <label class="field-label" for="bulkSenderInput" data-i18n="fromLabel">Aapka naam (From)</label>
+          <input
+            type="text"
+            id="bulkSenderInput"
+            class="input-box"
+            placeholder="Aapka Naam (Sender)"
+            maxlength="30"
+            aria-label="Aapka naam (sender)"
+          />
+          <label class="field-label" for="bulkNamesInput" data-i18n="bulkNamesLabel">Doston ke naam (har line mein ek)</label>
+          <textarea
+            id="bulkNamesInput"
+            class="textarea-box"
+            placeholder="Example:&#10;Rahul&#10;Aman&#10;Priya&#10;Papa&#10;Didi"
+            aria-label="Doston ke naam, har line mein ek"
+          ></textarea>
+
+          <button id="generateBulkBtn" class="btn btn-gold" data-i18n="generateBulk">
+            ⚡ Links Generate Karein
+          </button>
+          <button id="copyAllBulkBtn" class="btn btn-outline hidden" data-i18n="copyAllBulk">
+            📋 Saare Links Ek Saath Copy Karein
+          </button>
+          <button id="downloadBulkBtn" class="btn btn-outline hidden" data-i18n="downloadBulk">
+            ⬇️ Links .txt Download
+          </button>
+          <p class="note-text hidden" id="bulkCount"></p>
+
+          <div id="bulkList" class="bulk-list"></div>
+          <p class="stats-line" id="bulkStatsLine"></p>
+
+          <button id="backToWishBtn" class="link-btn" data-i18n="backToWish">
+            ← Wapas Wish Card par Jayein
+          </button>
+        </section>
+      </main>
+
+      <footer class="site-footer no-print">
+        <p data-i18n="footerLine">
+          ToolKit Pro — New Year Special 2.0 • Bina sign-up • Isi browser mein banta hai, kuch
+          upload nahi hota
+        </p>
+        <a class="home-link" href="./index.html">← ToolKit Pro home</a>
+      </footer>
+    </div>
+
+    <!-- Print-only greeting sheet (populated by the Print / PDF button) -->
+    <section id="printSheet" class="print-sheet" aria-hidden="true">
+      <h1 id="printReceiver">Happy New Year!</h1>
+      <div class="print-year js-year">2027</div>
+      <p class="print-shayari" id="printShayari"></p>
+      <p class="print-msg" id="printMsg"></p>
+      <p class="print-sender" id="printSender"></p>
+      <p class="print-sender">— ToolKit Pro, Happy New Year 2027</p>
+    </section>
+
+    <div id="toast" class="toast no-print" role="status" aria-live="polite">Copied!</div>
+
+    <script src="./vendor/qrcode-generator.js"></script>
+    <script src="./vendor/qrcode-generator-utf8.js"></script>
+    <script src="./new-year.js"></script>
   </body>
 </html>
