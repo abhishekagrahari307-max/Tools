@@ -488,6 +488,14 @@
             <button class="action-tile act-flip"><span class="tile-icon" aria-hidden="true">🔁</span><span data-i18n="actFlip">Card Flip</span></button>
             <button class="action-tile act-reset"><span class="tile-icon" aria-hidden="true">🔄</span><span data-i18n="resetBtn">🔄 Reset Settings</span></button>
           </div>
+          <div class="personal-link-box">
+            <label class="field-label" for="personalNameInput" data-i18n="personalLinkLabel">🔗 Personal Link Banao</label>
+            <div class="personal-link-row">
+              <input id="personalNameInput" class="input-box" type="text" maxlength="40" placeholder="Jis dost ke liye link banana hai, uska naam likhein" />
+              <button id="genPersonalLinkBtn" class="btn btn-gold" type="button" data-i18n="personalLinkBtn">🔗 Link Banao + Copy</button>
+            </div>
+            <input id="personalLinkOut" class="input-box personal-link-out hidden" type="text" readonly aria-label="Generated personal link" />
+          </div>
         </section>
       </main>
 
@@ -519,6 +527,7 @@
         <p id="surpriseSub"></p>
         <input id="surpriseNameInput" class="surprise-name-input hidden" type="text" maxlength="40" autocomplete="off" aria-label="Your name" />
         <button id="surpriseOpenBtn" class="btn btn-gold" type="button">🎁</button>
+        <button id="surpriseGenericBtn" class="btn btn-outline surprise-generic-btn hidden" type="button" data-i18n="surpriseGeneric">🎁 Bina naam ke surprise kholein</button>
         <p class="surprise-note" data-i18n="surpriseNote">🔊 Tap karte hi tumhare naam ki wish aur shayari sunayi degi</p>
       </div>
     </div>
