@@ -94,6 +94,10 @@ const SHAYARIS_HI = [
   { cat: 'general', text: 'Khushiyon ki bahaar aaye,<br/>Jeevan mein naya nikhaar aaye,<br/>Har kadam par mile aapko safalta,<br/>Aisa suhana aapka yeh Naya Saal aaye! 🎇' },
   { cat: 'friendship', text: 'Dosti ka rishta sabse pyara hota hai,<br/>Har mushkil mein dost hi sahara hota hai,<br/>Naya saal mubarak ho mere yaar,<br/>Teri hasi hi mera tyohar hota hai! 🤝' },
   { cat: 'family', text: 'Maa-papa ke aashirwad se shuru ho har subah,<br/>Parivar ke saath banti hai har khushi ki wajah,<br/>Is naye saal mein sabse pehli yahi dua,<br/>Ghar mein hamesha rahe sukh-shanti sada! 🏡' },
+  { cat: 'prayer', text: '{name}, Bhagwan se yehi prarthana hai,<br/>naya saal tumhe sehat, khushi aur barkat de,<br/>har din aashirwad lekar aaye! 🙏' },
+  { cat: 'prayer', text: 'Hey Prabhu, meri dua sun le,<br/>{name} ke jeevan mein naya saal sukh, shanti<br/>aur safalta lekar aaye! ✨' },
+  { cat: 'prayer', text: '{name}, tumhare liye Bhagwan ke aage haath jode hain,<br/>ye nava varsh tumhari har manokamna<br/>poori kare! 🙏🌟' },
+  { cat: 'prayer', text: 'Dua hai us Rab se,<br/>barkat mile {name} ko har kadam par,<br/>naya saal ho meetha, safar ho aasan! 🤲' },
 ];
 
 const SHAYARIS_EN = [
@@ -105,6 +109,10 @@ const SHAYARIS_EN = [
   { cat: 'general', text: 'May happiness bloom in every corner,<br/>may success meet you at every door;<br/>here is to a year that loves you back<br/>a little more, and more, and more! 🎇' },
   { cat: 'friendship', text: 'Friends like you are stars so bright,<br/>they light the darkest night.<br/>May our bond grow stronger each new year,<br/>with laughter, love and cheer. 🤝' },
   { cat: 'family', text: 'Blessings from elders, warmth at home,<br/>laughter shared with those we love;<br/>may this new year keep our family close,<br/>under one blessed roof above. 🏡' },
+  { cat: 'prayer', text: '{name}, this is my prayer to God —<br/>may the New Year bless you with health,<br/>happiness and endless prosperity! 🙏' },
+  { cat: 'prayer', text: 'Dear God, hear my prayer —<br/>may this New Year bring {name} love,<br/>laughter and success in abundance! ✨' },
+  { cat: 'prayer', text: 'I bow my head and pray for you, {name} —<br/>may every wish of your heart<br/>come true in this blessed year! 🙏🌟' },
+  { cat: 'prayer', text: 'My prayer for you, {name}:<br/>may the Almighty watch over you always,<br/>and may this year bring only goodness! 🤲' },
 ];
 
 // Local, template-based wish generator (no AI backend needed on GitHub
@@ -234,6 +242,7 @@ const I18N = {
     catFriendship: 'Dosti',
     catFamily: 'Parivar',
     catMotivational: 'Motivational',
+    catPrayer: '🙏 Prarthana',
     effectsTitle: '🎆 Celebration Effects Studio',
     effectsSub: 'Fireworks, confetti aur particles ko apne control mein rakhein.',
     fxIntensityLabel: 'Fireworks Intensity',
@@ -353,6 +362,7 @@ const I18N = {
     catFriendship: 'Friendship',
     catFamily: 'Family',
     catMotivational: 'Motivational',
+    catPrayer: '🙏 Prayer',
     effectsTitle: '🎆 Celebration Effects Studio',
     effectsSub: 'Keep fireworks, confetti and particles under your control.',
     fxIntensityLabel: 'Fireworks Intensity',
@@ -696,13 +706,32 @@ function shayariPlainText(html) {
   div.innerHTML = html;
   return div.textContent;
 }
+function escapeHtmlText(str) {
+  return String(str).replace(/[&<>"']/g, (ch) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+  ));
+}
+function shayariName() {
+  return state.receiverName || t('dearFriend');
+}
+// Prayer shayaris carry a {name} placeholder so every greeting is
+// personalised for its receiver. The HTML variant escapes the name because
+// the card renders shayari via innerHTML (for <br/> line breaks only).
+function personalizeShayari(raw) {
+  if (!raw || raw.indexOf('{name}') === -1) return raw;
+  return raw.split('{name}').join(shayariName());
+}
+function personalizeShayariHtml(raw) {
+  if (!raw || raw.indexOf('{name}') === -1) return raw;
+  return raw.split('{name}').join(escapeHtmlText(shayariName()));
+}
 function currentShayariText() {
-  return getShayaris()[currentShayariIdx].text;
+  return personalizeShayari(getShayaris()[currentShayariIdx].text);
 }
 function renderShayari(resetAnim = true) {
   const list = getShayaris();
   currentShayariIdx = ((currentShayariIdx % list.length) + list.length) % list.length;
-  shayariText.innerHTML = list[currentShayariIdx].text;
+  shayariText.innerHTML = personalizeShayariHtml(list[currentShayariIdx].text);
   if (resetAnim) {
     shayariText.style.animation = 'none';
     void shayariText.offsetWidth;
@@ -914,6 +943,7 @@ function renderReceiver(name, animate = true) {
   });
   receiverDisplay.appendChild(nameSpan);
   receiverDisplay.appendChild(document.createTextNode('!'));
+  renderShayari(false); // keep a personalised {name} shayari in sync
 }
 
 function currentSender() {
@@ -1467,7 +1497,16 @@ function revealWish(name, keepShayari = false) {
     customSenderInput.value = cleanName;
   }
   senderDisplay.textContent = urlSender || CONFIG.defaultSender;
-  if (!keepShayari) currentShayariIdx = Math.floor(Math.random() * getShayaris().length);
+  if (!keepShayari) {
+    const list = getShayaris();
+    const prayerIdxs = list
+      .map((entry, i) => (entry.cat === 'prayer' ? i : -1))
+      .filter((i) => i >= 0);
+    currentShayariIdx =
+      cleanName && prayerIdxs.length
+        ? prayerIdxs[Math.floor(Math.random() * prayerIdxs.length)]
+        : Math.floor(Math.random() * list.length);
+  }
   renderShayari();
   updateCustomMsgDisplay();
   updatePhotoUI();
@@ -1697,7 +1736,7 @@ function scrollToEl(el) {
   } catch (e) {}
 }
 
-const SHAYARI_CATS = ['all', 'general', 'friendship', 'family', 'motivational'];
+const SHAYARI_CATS = ['all', 'general', 'friendship', 'family', 'motivational', 'prayer'];
 function catI18nKey(cat) {
   return 'cat' + cat[0].toUpperCase() + cat.slice(1);
 }
@@ -1729,7 +1768,7 @@ function renderShayariCollection() {
     card.className = 'shayari-card';
     card.style.animationDelay = `${idx * 60}ms`;
     const textEl = document.createElement('p');
-    textEl.innerHTML = entry.text; // static built-in strings only
+    textEl.innerHTML = personalizeShayariHtml(entry.text); // built-in strings; receiver name is escaped
     const meta = document.createElement('span');
     meta.className = 'shayari-cat';
     meta.textContent = t(catI18nKey(entry.cat));

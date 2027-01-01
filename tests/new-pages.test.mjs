@@ -271,6 +271,17 @@ test('Version 3.0 sections exist and no static button is dead', () => {
   assert.match(newYearCss, /body\.celebrating #fxCanvas/);
 });
 
+test('prayer shayari: per-name personalized entries in Hindi and English', () => {
+  const prayers = [...newYearJs.matchAll(/cat: 'prayer', text: '([^']+)'/g)].map((m) => m[1]);
+  assert.equal(prayers.length, 8, 'expected 4 Hindi + 4 English prayer shayari');
+  assert.ok(prayers.every((text) => text.includes('{name}')), 'every prayer shayari carries the {name} placeholder');
+  assert.match(newYearJs, /function personalizeShayari\(/);
+  assert.match(newYearJs, /function personalizeShayariHtml\(/);
+  assert.match(newYearJs, /function escapeHtmlText\(/, 'receiver name must be HTML-escaped before innerHTML');
+  assert.match(newYearJs, /'prayer'\]/, 'prayer is a filterable collection category');
+  assert.match(newYearJs, /catPrayer:/, 'prayer category label exists in both dictionaries');
+});
+
 test('the design toolkit lists 16 resources with real outbound links', () => {
   const block = designTools.split('const RESOURCES = [')[1].split('];')[0];
   assert.equal((block.match(/group: 'design'/g) || []).length, 8, '8 design sites');
