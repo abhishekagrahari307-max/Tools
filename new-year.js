@@ -1255,7 +1255,7 @@ function getBaseUrl() {
   return window.location.origin + window.location.pathname;
 }
 function buildStatusText() {
-  const link = `${buildShareUrl().url}&status=1`;
+  const link = buildShareUrl({ status: '1' }).url;
   const texts = getCardTexts();
   const heading = state.festival ? texts.banner : `${texts.emoji} ${texts.title} ${CONFIG.year}!`;
   if (state.lang === 'en') {
@@ -1264,30 +1264,55 @@ function buildStatusText() {
   return `${heading}\nUpar wale link ko kholo — tumhare naam ki khaas wish, shayari aur prarthana tumhara intezaar kar rahi hai! 👇\n${link}`;
 }
 
-function buildShareUrl() {
+// Keep share links SHORT and clean: only non-default values travel in the
+// URL, the photo is never propagated (it stays on the sender's device),
+// and a long (especially Hindi) message is trimmed to a URL-safe encoded
+// length so WhatsApp and the QR code never choke on a mega-link.
+function fitMessageForUrl(msg) {
+  const MAX_ENCODED = 800;
+  const trimmed = msg.trim();
+  let out = trimmed;
+  while (out && encodeURIComponent(out).length > MAX_ENCODED - 9) {
+    out = Array.from(out).slice(0, -1).join('');
+  }
+  if (out !== trimmed) out = `${out.trimEnd()}…`;
+  return out;
+}
+
+function buildShareUrl(extra) {
   const sender = currentSender();
   const to = customToInput.value.trim();
   const q = new URLSearchParams();
-  q.set('from', sender);
+  if (sender && sender !== CONFIG.defaultSender) q.set('from', sender);
   if (to) q.set('to', to);
   if (state.theme !== 'midnight') q.set('theme', state.theme);
   if (state.lang === 'en') q.set('lang', 'en');
-  if (state.customMessage.trim()) q.set('msg', state.customMessage.trim().slice(0, CONFIG.maxMessageLength));
-  if (state.photoExternal) q.set('photo', state.photoExternal);
+  if (state.customMessage.trim()) q.set('msg', fitMessageForUrl(state.customMessage));
   if (state.font !== 'modern') q.set('font', state.font);
   if (state.align !== 'center') q.set('align', state.align);
   if (state.cardBg !== 'classic') q.set('bg', state.cardBg);
   if (state.festival) q.set('festival', state.festival);
-  return { sender, to, url: `${getBaseUrl()}?${q.toString()}` };
+  if (extra) Object.entries(extra).forEach(([key, value]) => q.set(key, value));
+  const qs = q.toString();
+  return { sender, to, url: qs ? `${getBaseUrl()}?${qs}` : getBaseUrl() };
 }
 
 function renderQR() {
   if (typeof qrcode === 'undefined') return;
   try {
     const { url } = buildShareUrl();
-    const qr = qrcode(0, 'M');
-    qr.addData(url);
-    qr.make();
+    let qr = null;
+    for (const level of ['M', 'L']) {
+      try {
+        qr = qrcode(0, level);
+        qr.addData(url);
+        qr.make();
+        break;
+      } catch (e) {
+        qr = null;
+      }
+    }
+    if (!qr) throw new Error('QR code overflow');
     const count = qr.getModuleCount();
     const cell = 8;
     const quiet = 4;
