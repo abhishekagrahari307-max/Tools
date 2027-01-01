@@ -265,6 +265,8 @@ const I18N = {
     footerNote:
       'Made with ❤️ — photo aur drafts sirf aapke device par rehte hain, kuch upload nahi hota.',
     backHome: '🏠 Home',
+    receiverCtaSub: 'Ye wish khaas aapke liye bheji gayi hai 💝',
+    receiverCtaBtn: '✨ Apni khud ki wish banayein',
     surpriseTitle: '🎆 Welcome {name}!',
     surpriseSub: 'Aapke naam ek khaas surprise hai... 🎁',
     surpriseTitleStatus: '🎆 Tumhare naam ki wish!',
@@ -349,6 +351,8 @@ const I18N = {
     footerNote:
       'Made with ❤️ — photos and drafts stay on your device, nothing is uploaded.',
     backHome: '🏠 Home',
+    receiverCtaSub: 'This wish was sent specially for you 💝',
+    receiverCtaBtn: '✨ Create your own wish',
     surpriseTitle: '🎆 Welcome {name}!',
     surpriseSub: 'A special surprise in your name is waiting… 🎁',
     surpriseTitleStatus: '🎆 A wish in your name!',
@@ -388,6 +392,12 @@ const storedLang = store.get('lang');
 const urlSender = cleanName(params.get('from') || '');
 const urlReceiver = cleanName(params.get('to') || '');
 const urlStatus = params.get('status') === '1';
+const urlAdmin = params.get('admin') === '1';
+// Sender vs receiver: occasion/theme/naam/message options sirf creator (sender)
+// ke paas. Shared link (?to= / ?status=1) kholne wala receiver hai — use sirf
+// uski wish dikhegi. Sender dobara edit karne ke liye saaf URL ya &admin=1 khole.
+const isReceiverVisit = !urlAdmin && (!!urlReceiver || urlStatus);
+if (isReceiverVisit && document.body) document.body.classList.add('receiver-mode');
 const state = {
   occasion: urlOccasion || (OCC_MAP[storedOccasion] ? storedOccasion : 'birthday'),
   theme: urlTheme || (THEMES.includes(storedTheme) ? storedTheme : 'midnight'),
@@ -1214,6 +1224,22 @@ async function downloadCardPng() {
 $('#downloadPngBtn').addEventListener('click', () => {
   downloadCardPng().catch(() => {});
 });
+
+// Receiver mode: shared link kholne wale ko editing options nahi dikhte —
+// occasion picker, creator controls aur personal-link banane wala panel chhupe
+// rehte hain. Receiver ko sirf card + share/download + apna card banane ka CTA.
+function applyReceiverMode() {
+  if (!isReceiverVisit) return;
+  document.body.classList.add('receiver-mode');
+  ['occasions', 'creatorControls', 'personalLinkPanel'].forEach((id) => {
+    const el = $('#' + id);
+    if (el) el.classList.add('hidden');
+  });
+  document.querySelectorAll('a[href="#occasions"]').forEach((a) => a.classList.add('hidden'));
+  const cta = $('#receiverCta');
+  if (cta) cta.classList.remove('hidden');
+}
+applyReceiverMode();
 
 // ====== ROUTING (LAST — canvas engine above must be initialized first) ======
 document.body.dataset.theme = state.theme;

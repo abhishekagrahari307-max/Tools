@@ -99,3 +99,24 @@ test('audit screenshots: receiver name chars always paint; no clipped emoji in s
   assert.doesNotMatch(nyJs, /surpriseTitle: '\u{1F386}/, 'no emoji inside the gradient-clipped surprise heading');
   assert.match(nyJs, /noVoiceNote/, 'devices without speechSynthesis get an honest surprise note');
 });
+
+test('sender vs receiver: editing options only for creator, receiver sees clean wish + CTA', () => {
+  const nyJs = read('new-year.js');
+  const nyHtml = read('new-year.html');
+  const nyCss = read('new-year.css');
+  assert.match(nyJs, /const isReceiverVisit = !isAdminMode && \(!!urlReceiver \|\| urlStatus\)/, 'NY: ?to=/?status=1 visit is a receiver visit');
+  assert.match(nyJs, /function applyReceiverMode\(\)/, 'NY: receiver mode applied');
+  for (const id of ['personalizePanel', 'shayariSection', 'effectsSection', 'gallerySection', 'photoSection', 'qrSection', 'festivalSection']) {
+    assert.match(nyJs, new RegExp(`'${id}'`), `NY receiver mode hides #${id}`);
+  }
+  assert.match(nyCss, /body\.receiver-mode #personalizePanel/, 'NY CSS hides editor panels in receiver mode');
+  assert.match(nyHtml, /id="receiverCta"/, 'NY receiver CTA present');
+  assert.match(nyHtml, /href="\.\/new-year\.html" data-i18n="receiverCtaBtn"/, 'NY CTA links to clean creator page');
+  assert.match(js, /const isReceiverVisit = !urlAdmin && \(!!urlReceiver \|\| urlStatus\)/, 'Occasion: ?to=/?status=1 visit is a receiver visit');
+  assert.match(js, /function applyReceiverMode\(\)/, 'Occasion: receiver mode applied');
+  assert.match(html, /id="creatorControls"/, 'Occasion creator controls have a hideable id');
+  assert.match(html, /id="personalLinkPanel"/, 'Occasion personal-link panel have a hideable id');
+  assert.match(css, /body\.receiver-mode #creatorControls/, 'Occasion CSS hides creator controls in receiver mode');
+  assert.match(html, /id="receiverCta"/, 'Occasion receiver CTA present');
+  assert.match(html, /href="\.\/occasion-studio\.html" data-i18n="receiverCtaBtn"/, 'Occasion CTA links to clean creator page');
+});

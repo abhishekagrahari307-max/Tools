@@ -105,7 +105,7 @@
           Naam, theme aur message badlein — card, QR aur share link turant update hoga.
         </p>
         <div class="studio-grid">
-          <aside class="panel controls" aria-label="Card settings">
+          <aside class="panel controls" id="creatorControls" aria-label="Card settings">
             <div class="field">
               <label for="toInput" data-i18n="toLabel">Kiske liye? (Receiver ka naam)</label>
               <input
@@ -220,7 +220,7 @@
           Har dost ke liye uske naam wala link banayein, ya ek status link sabke liye.
         </p>
         <div class="share-grid">
-          <article class="panel">
+          <article class="panel" id="personalLinkPanel">
             <h3 data-i18n="personalTitle">Naam wala personal link</h3>
             <p class="panel-desc" data-i18n="personalDesc">
               Friend ka naam likhein — uske naam ki khaas wish wala link banega aur copy ho jayega.
@@ -267,6 +267,14 @@
               Clean chhota link jata hai — koi faltu data nahi. Purani links bhi chalti rahengi.
             </p>
           </article>
+        </div>
+      </section>
+
+      <!-- Receiver mode (shared link): options sirf sender ke paas, receiver ko sirf wish -->
+      <section id="receiverCta" class="shell section hidden receiver-cta">
+        <div class="panel receiver-cta-box">
+          <p class="panel-desc" data-i18n="receiverCtaSub">Ye wish khaas aapke liye bheji gayi hai 💝</p>
+          <a class="btn btn-primary" href="./occasion-studio.html" data-i18n="receiverCtaBtn">✨ Apni khud ki wish banayein</a>
         </div>
       </section>
     </main>

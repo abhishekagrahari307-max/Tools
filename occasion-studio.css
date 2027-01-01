@@ -904,3 +904,17 @@ footer {
     display: none;
   }
 }
+
+/* Receiver mode (shared link ?to= / ?status=1): editing options sirf
+   sender/creator ko dikhte hain — receiver ko sirf uski wish. */
+body.receiver-mode #occasions,
+body.receiver-mode #creatorControls,
+body.receiver-mode #personalLinkPanel {
+  display: none !important;
+}
+.receiver-cta-box {
+  text-align: center;
+}
+.receiver-cta-box .btn {
+  margin-top: 10px;
+}
